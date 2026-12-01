@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ButtonLink, Container, Eyebrow, Icon } from "@/components/ui";
 import { site } from "@/lib/site";
+import { ThankYouConversion } from "@/components/thank-you-conversion";
 
 /**
  * Where every form on the site lands once a lead has gone through.
@@ -52,9 +53,12 @@ export default async function ThankYouPage({
 }) {
   const { form } = await searchParams;
   const copy = (typeof form === "string" && COPY[form]) || DEFAULT_COPY;
+  /* Only a form this site actually has; anything else in the URL is "other". */
+  const formName = typeof form === "string" && /^[a-z-]{1,40}$/.test(form) ? form : "other";
 
   return (
     <section className="flex min-h-[70svh] items-center py-24 sm:py-32">
+      <ThankYouConversion form={formName} />
       <Container>
         <div className="mx-auto max-w-2xl text-center">
           <span className="mx-auto grid size-14 place-items-center rounded-full bg-moss text-white">

@@ -5,11 +5,13 @@ import { CALL_BAR_HEIGHT } from "@/components/call-bar";
 import { ChatWidget } from "@/components/chat-widget";
 import { EventNudge } from "@/components/event-nudge";
 import { FloatingCall } from "@/components/floating-call";
+import { GoogleTagPageviews } from "@/components/google-tag-pageviews";
 import { SiteChrome } from "@/components/site-chrome";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SavedHomesProvider } from "@/components/saved-homes";
 import { chatEmbed } from "@/lib/ghl/chat-embed";
+import { GOOGLE_ADS_ID } from "@/lib/google-ads";
 import { currentEvents } from "@/lib/events";
 import { callBar, chatWidget, floatingCall } from "@/lib/page-config";
 import { skin, skinStyles, type FontChoice } from "@/lib/skin";
@@ -117,7 +119,6 @@ export const viewport: Viewport = {
  */
 const THEME_BOOT = `(function(){try{var s=localStorage.getItem("nerto:theme");document.documentElement.classList.toggle("dark",s==="dark");}catch(e){}})();`;
 
-const GOOGLE_ADS_ID = "AW-18513483485";
 const GOOGLE_ADS_BOOT = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GOOGLE_ADS_ID}');`;
 
 export default function RootLayout({
@@ -160,6 +161,7 @@ export default function RootLayout({
         <Script id="google-ads-tag" strategy="afterInteractive">
           {GOOGLE_ADS_BOOT}
         </Script>
+        <GoogleTagPageviews />
         <SavedHomesProvider>
           <SiteChrome>
             <SiteHeader />
