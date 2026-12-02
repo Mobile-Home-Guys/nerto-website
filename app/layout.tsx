@@ -11,7 +11,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SavedHomesProvider } from "@/components/saved-homes";
 import { chatEmbed } from "@/lib/ghl/chat-embed";
-import { GOOGLE_ADS_ID } from "@/lib/google-ads";
+import { GA4_ID, GOOGLE_ADS_ID } from "@/lib/google-ads";
 import { currentEvents } from "@/lib/events";
 import { callBar, chatWidget, floatingCall } from "@/lib/page-config";
 import { skin, skinStyles, type FontChoice } from "@/lib/skin";
@@ -119,7 +119,7 @@ export const viewport: Viewport = {
  */
 const THEME_BOOT = `(function(){try{var s=localStorage.getItem("nerto:theme");document.documentElement.classList.toggle("dark",s==="dark");}catch(e){}})();`;
 
-const GOOGLE_ADS_BOOT = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GOOGLE_ADS_ID}');`;
+const GOOGLE_ADS_BOOT = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GOOGLE_ADS_ID}');gtag('config','${GA4_ID}');`;
 
 export default function RootLayout({
   children,
