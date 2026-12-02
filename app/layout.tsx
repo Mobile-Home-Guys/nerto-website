@@ -93,7 +93,10 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
   verification: {
-    google: "fgHC_z6HiJsFylEv4EQ37SmIKbT2Aeur8BgZw-ChYlY",
+    google: [
+      "fgHC_z6HiJsFylEv4EQ37SmIKbT2Aeur8BgZw-ChYlY",
+      "GuPl1TcniYgO3DkhAsecV0wAclj0Vi1WF9YS7Hy_59k",
+    ],
   },
 };
 
