@@ -2,11 +2,12 @@
  * The Google tag this site loads on every page (`app/layout.tsx`).
  *
  * `GOOGLE_ADS_ID` is NERTO's Google Ads account tag. `conversionSendTo` is
- * the optional "AW-…/label" of the lead conversion action, from the
- * `NEXT_PUBLIC_GOOGLE_ADS_CONVERSION` environment variable: with it set, the
- * thank-you page fires that conversion as an event; without it, Google Ads
- * can still count the conversion as a page view of /thank-you, which
- * `components/google-tag-pageviews.tsx` makes sure is sent.
+ * the "AW-…/label" of the account's lead conversion action, "Submit lead
+ * form" (primary, an event-based website action), which the thank-you page
+ * fires once per lead. That action does not count page views of /thank-you,
+ * so without this event no website lead reaches Google Ads.
+ * `NEXT_PUBLIC_GOOGLE_ADS_CONVERSION` can override it with another of this
+ * account's labels.
  */
 export const GOOGLE_ADS_ID = "AW-18513483485";
 
@@ -24,8 +25,11 @@ export const GA4_ID = "G-S868277GS3";
 
 const raw = process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION?.trim();
 /* Only accept this account's own "AW-<id>/<label>" — anything else is ignored. */
-export const conversionSendTo =
-  raw && raw.startsWith(`${GOOGLE_ADS_ID}/`) && /^AW-\d+\/[\w-]+$/.test(raw) ? raw : undefined;
+const valid = (v: string | undefined): v is string =>
+  !!v && v.startsWith(`${GOOGLE_ADS_ID}/`) && /^AW-\d+\/[\w-]+$/.test(v);
+/** "Submit lead form" (conversion action 7845339034) in NERTO's Google Ads account 203-066-4317. */
+const LEAD_CONVERSION = `${GOOGLE_ADS_ID}/e3sgCJq_-ZwdEN2t9ftE`;
+export const conversionSendTo: string | undefined = valid(raw) ? raw : LEAD_CONVERSION;
 
 type Gtag = (...args: unknown[]) => void;
 
