@@ -37,11 +37,11 @@ const rawPhone = process.env.NEXT_PUBLIC_GOOGLE_ADS_PHONE_CONVERSION?.trim();
  * `components/phone-tap-tracking.tsx` when a visitor taps the lot's number.
  * It is a separate action from "Calls from ads" (calls placed from the ad
  * itself, which Google counts on its own) so a tap on the site is never
- * counted twice. Empty until that action exists in account 203-066-4317;
- * until then a tap still reaches GA4 as `phone_tap`, just not Google Ads.
- * `NEXT_PUBLIC_GOOGLE_ADS_PHONE_CONVERSION` can set or override it.
+ * counted twice. This is "Website phone tap" (conversion action 7927279869)
+ * in account 203-066-4317. `NEXT_PUBLIC_GOOGLE_ADS_PHONE_CONVERSION` can
+ * override it.
  */
-const PHONE_CONVERSION: string | undefined = undefined;
+const PHONE_CONVERSION: string | undefined = `${GOOGLE_ADS_ID}/UF08CP3hgsQdEN2t9ftE`;
 export const phoneConversionSendTo: string | undefined = valid(rawPhone)
   ? rawPhone
   : PHONE_CONVERSION;
