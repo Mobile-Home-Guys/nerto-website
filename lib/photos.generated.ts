@@ -5,7 +5,7 @@
  * really in `public/photos/homes/`, so a key here always has a file behind
  * it. Page heroes and one-off images are hand-written in `lib/photos.ts`.
  *
- * 368 photographs. Three kinds, and they are not equally true:
+ * 369 photographs. Three kinds, and they are not equally true:
  *
  *   Pleasant Valley's exterior RENDERINGS, one per modular plan. A rendering
  *   is a drawing of a house that has not been built on your lot yet.
@@ -50,6 +50,7 @@ export const importedPhotos: Record<string, string> = {
   "netr-g-3157/living": "/photos/homes/netr-g-3157/living.webp",
   "netr-g-3157/kitchen": "/photos/homes/netr-g-3157/kitchen.webp",
   "netr-g-3157/bath": "/photos/homes/netr-g-3157/bath.webp",
+  "netr-g-3160/exterior": "/photos/homes/netr-g-3160/exterior.webp",
   "netr-g-3644/exterior": "/photos/homes/netr-g-3644/exterior.webp",
   "g-3647/exterior": "/photos/homes/g-3647/exterior.webp",
   "g-3561/exterior": "/photos/homes/g-3561/exterior.webp",
