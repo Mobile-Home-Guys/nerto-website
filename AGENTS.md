@@ -20,9 +20,10 @@ lib/homes.ts        The catalogue's types, and `lotState` — the ONE
                     standing in the yard. Also the size buckets, including `Mods`,
                     which keys off `construction` rather than width.
 lib/catalogue.generated.ts
-                    GENERATED — 348 plans from the two manufacturers NERTO
-                    retails, every one carrying the `sourceUrl` it was read
-                    from. No prices; neither manufacturer publishes any.
+                    GENERATED — 412 plans from the three manufacturers NERTO
+                    retails (Pine Grove, Pleasant Valley, and Champion's
+                    Atlantic Homes), every one carrying the `sourceUrl` it
+                    was read from. No prices; none of them publishes any.
                     Rewritten by `node scripts/import-manufacturers.mjs
                     homes`; never hand-edit it, edit `lotState` instead.
 lib/inventory.ts    The platform's inventory feed. With `LISTINGS_FEED_URL`
