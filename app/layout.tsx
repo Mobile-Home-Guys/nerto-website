@@ -7,6 +7,7 @@ import { EventNudge } from "@/components/event-nudge";
 import { FloatingCall } from "@/components/floating-call";
 import { GoogleTagPageviews } from "@/components/google-tag-pageviews";
 import { PhoneTapTracking } from "@/components/phone-tap-tracking";
+import { MetaPixel } from "@/components/meta-pixel";
 import { SiteChrome } from "@/components/site-chrome";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -167,6 +168,7 @@ export default function RootLayout({
         </Script>
         <GoogleTagPageviews />
         <PhoneTapTracking />
+        <MetaPixel />
         <SavedHomesProvider>
           <SiteChrome>
             <SiteHeader />

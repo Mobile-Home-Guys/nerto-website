@@ -24,8 +24,19 @@
 import { mapLead } from "./map";
 import { upsertContact, ghlConfigured } from "./client";
 import type { LeadResult, SiteLead } from "./lead";
+import { sendMetaLead } from "../meta-capi";
 
+/**
+ * Delivers the lead, then — only when it landed somewhere — tells Meta's
+ * Conversions API (`lib/meta-capi.ts`, off until its variables are set).
+ */
 export async function submitLead(lead: SiteLead): Promise<LeadResult> {
+  const result = await deliverLead(lead);
+  if (result.ok) await sendMetaLead(lead, result.contactId);
+  return result;
+}
+
+async function deliverLead(lead: SiteLead): Promise<LeadResult> {
   const delivered: string[] = [];
   const failures: string[] = [];
 

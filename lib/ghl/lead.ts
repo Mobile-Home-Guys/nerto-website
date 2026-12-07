@@ -47,6 +47,8 @@ export type Attribution = {
   utmContent?: string;
   gclid?: string;
   fbclid?: string;
+  /** The Meta Lead event id the browser will also send, so Meta counts the lead once. */
+  metaEventId?: string;
 };
 
 /** The union of everything any form on the site asks. */

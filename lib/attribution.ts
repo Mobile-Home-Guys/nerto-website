@@ -12,10 +12,12 @@
  * referrer are frozen at the first page of the session; the conversion page
  * is whatever page the form was actually submitted from.
  *
- * Session storage rather than a cookie: it is not needed on the server, it
- * expires with the tab, and it means the site still sets no cookies at all.
+ * Session storage rather than a cookie: it is not needed on the server and it
+ * expires with the tab. (The Google tag and, when it is switched on, the Meta
+ * pixel set their own measurement cookies; this file adds none.)
  */
 import type { Attribution } from "./ghl/lead";
+import { leadEventId } from "./meta-pixel";
 
 const KEY = "nerto:attribution";
 
@@ -73,7 +75,12 @@ function firstTouch(): Attribution {
 export function attribution(): Attribution {
   if (typeof window === "undefined") return {};
   const url = new URL(window.location.href);
-  return { ...firstTouch(), conversionPage: cap(url.origin + url.pathname) };
+  const metaEventId = leadEventId();
+  return {
+    ...firstTouch(),
+    conversionPage: cap(url.origin + url.pathname),
+    ...(metaEventId ? { metaEventId } : {}),
+  };
 }
 
 /** The same, as the string the hidden field in every form carries. */
@@ -106,6 +113,7 @@ export function parseAttribution(raw: unknown): Attribution {
     "landingPage",
     "conversionPage",
     "referrer",
+    "metaEventId",
     ...PARAMS.map(([, field]) => field),
   ];
   const out: Attribution = {};

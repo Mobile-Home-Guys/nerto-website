@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { conversionSendTo, gtag } from "@/lib/google-ads";
+import { fbq, leadEventId, rotateLeadEventId } from "@/lib/meta-pixel";
 
 /**
  * Fires on the thank-you page: a `generate_lead` event naming the form, and —
@@ -11,7 +12,6 @@ import { conversionSendTo, gtag } from "@/lib/google-ads";
 export function ThankYouConversion({ form }: { form: string }) {
   useEffect(() => {
     const send = gtag();
-    if (!send) return;
     /* A refresh of the thank-you page is not a second lead. */
     const key = `nerto:converted:${form}`;
     try {
@@ -20,8 +20,18 @@ export function ThankYouConversion({ form }: { form: string }) {
     } catch {
       /* Blocked storage: count it anyway rather than lose it. */
     }
-    send("event", "generate_lead", { form_name: form });
-    if (conversionSendTo) send("event", "conversion", { send_to: conversionSendTo });
+    if (send) {
+      send("event", "generate_lead", { form_name: form });
+      if (conversionSendTo) send("event", "conversion", { send_to: conversionSendTo });
+    }
+    /* Meta: the same event id the server sent with the lead, then a fresh one
+       for any later enquiry. */
+    const eventID = leadEventId();
+    const meta = fbq();
+    if (meta && eventID) {
+      meta("track", "Lead", { content_name: form }, { eventID });
+      rotateLeadEventId();
+    }
   }, [form]);
 
   return null;
