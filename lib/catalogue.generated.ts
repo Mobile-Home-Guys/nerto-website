@@ -678,7 +678,7 @@ export const catalogue: CatalogueEntry[] = [
     dimensions: "26'8\" × 48'",
     style: "ranch",
     planImage: "/photos/plans/netr-g-3160.webp",
-    scenes: [{ kind: "exterior", caption: "Front elevation" }],
+    scenes: [{ kind: "exterior", caption: "NETR G-3160 — front elevation" }],
     sourceUrl: "https://www.pinegrovehomes.com/ranch-homes/netr-g-3160",
   },
   {
