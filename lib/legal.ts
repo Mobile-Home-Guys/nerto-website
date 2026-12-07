@@ -25,7 +25,7 @@ export type LegalSection = {
   body: (string | string[])[];
 };
 
-export const privacyUpdated = "2026-01-01";
+export const privacyUpdated = "2026-12-07";
 export const termsUpdated = "2026-01-01";
 
 export const privacy: LegalSection[] = [
@@ -51,6 +51,13 @@ export const privacy: LegalSection[] = [
     heading: "What stays in your browser",
     body: [
       "Homes you save, and your light or dark theme preference, are stored in your own browser and never sent to us. Clearing your site data deletes them and there is no copy on our side to delete.",
+    ],
+  },
+  {
+    heading: "Measuring our ads",
+    body: [
+      "This site uses Google's and Meta's measurement tags to count visits and enquiries that come from our ads. They set their own cookies in your browser.",
+      "When you send an enquiry, a scrambled (hashed) copy of your email address, phone number and name is shared with Meta so it can tell which of our ads led to enquiries. Your message itself is not shared. You can limit this through your browser's settings and your Google and Facebook ad settings.",
     ],
   },
   {

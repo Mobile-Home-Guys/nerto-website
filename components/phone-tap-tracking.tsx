@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { gtag, phoneConversionSendTo } from "@/lib/google-ads";
 import { site } from "@/lib/site";
+import { fbq } from "@/lib/meta-pixel";
 
 const digits = (v: string) => v.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
 /** NERTO's own number. Taps on a lender's number (financing pages) are not NERTO leads. */
@@ -33,6 +34,8 @@ export function PhoneTapTracking() {
       } catch {
         /* Blocked storage: count it anyway rather than lose it. */
       }
+
+      fbq()?.("track", "Contact", { content_name: "phone_tap" });
 
       const send = gtag();
       if (!send) return;
