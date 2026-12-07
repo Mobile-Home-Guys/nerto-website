@@ -8,7 +8,13 @@
  * leaves: email, phone, first and last name, and the CRM contact id. The
  * `_fbp` / `_fbc` cookies, or the ad click id, tie it to the ad.
  *
- * Off unless both `NEXT_PUBLIC_META_PIXEL_ID` and `META_CAPI_TOKEN` are set.
+ * Two ways out, the first preferred:
+ *  - the agency dashboard's relay (`META_EVENTS_SECRET`, with
+ *    `META_EVENTS_URL` defaulting to the dashboard's /api/meta/events), which
+ *    sends the event to Meta with the dashboard's own token, so this site holds
+ *    no Meta token at all;
+ *  - straight to Meta with `META_CAPI_TOKEN`, made by hand in Events Manager.
+ * Off unless `NEXT_PUBLIC_META_PIXEL_ID` and one of the two are set.
  * Never throws and never slows a lead by more than a few seconds: a failure
  * is logged and the visitor still lands on the thank-you page.
  *
@@ -21,6 +27,7 @@ import { EVENT_ID_PATTERN, META_PIXEL_ID } from "./meta-pixel";
 import type { SiteLead } from "./ghl/lead";
 
 const GRAPH = "https://graph.facebook.com/v21.0";
+const DEFAULT_RELAY = "https://mediabuyer.mhgbrain.com/api/meta/events";
 
 const sha = (value: string) => createHash("sha256").update(value).digest("hex");
 
@@ -84,8 +91,9 @@ export function buildLeadEvent(
 }
 
 export async function sendMetaLead(lead: SiteLead, contactId?: string): Promise<void> {
+  const relaySecret = process.env.META_EVENTS_SECRET?.trim();
   const token = process.env.META_CAPI_TOKEN?.trim();
-  if (!META_PIXEL_ID || !token) return;
+  if (!META_PIXEL_ID || (!relaySecret && !token)) return;
   try {
     let ip: string | undefined;
     let userAgent: string | undefined;
@@ -102,22 +110,26 @@ export async function sendMetaLead(lead: SiteLead, contactId?: string): Promise<
       /* Called outside a request: send what the lead itself carries. */
     }
 
-    const body: Record<string, unknown> = {
-      data: [buildLeadEvent(lead, { contactId, ip, userAgent, fbp, fbc })],
-      access_token: token,
-    };
+    const event = buildLeadEvent(lead, { contactId, ip, userAgent, fbp, fbc });
     const test = process.env.META_TEST_EVENT_CODE?.trim();
-    if (test) body.test_event_code = test;
 
-    const res = await fetch(`${GRAPH}/${META_PIXEL_ID}/events`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(4_000),
-    });
+    const res = relaySecret
+      ? await fetch(process.env.META_EVENTS_URL?.trim() || DEFAULT_RELAY, {
+          method: "POST",
+          headers: { "content-type": "application/json", authorization: `Bearer ${relaySecret}` },
+          body: JSON.stringify({ pixel_id: META_PIXEL_ID, events: [event], ...(test ? { test_event_code: test } : {}) }),
+          signal: AbortSignal.timeout(4_000),
+        })
+      : await fetch(`${GRAPH}/${META_PIXEL_ID}/events`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ data: [event], access_token: token, ...(test ? { test_event_code: test } : {}) }),
+          signal: AbortSignal.timeout(4_000),
+        });
     if (!res.ok) {
       const detail = await res.json().catch(() => ({}));
-      console.error("[meta] Conversions API refused the lead", res.status, detail?.error?.message ?? "");
+      const message = typeof detail?.error === "string" ? detail.error : (detail?.error?.message ?? "");
+      console.error(`[meta] ${relaySecret ? "the dashboard relay" : "Conversions API"} refused the lead`, res.status, message);
     }
   } catch (err) {
     console.error("[meta] Conversions API request failed", err instanceof Error ? err.message : err);
