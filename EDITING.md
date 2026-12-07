@@ -57,8 +57,8 @@ header, the drawer, the footer and the sitemap together.
 
 ## Homes
 
-The catalogue is every plan Pine Grove Homes and Pleasant Valley Homes
-publish — 348 of them, imported straight from the manufacturers' own sites,
+The catalogue is every plan Pine Grove Homes, Pleasant Valley Homes and
+Atlantic Homes (a Champion Homes brand, Claysburg PA) publish — 412 of them, imported straight from the manufacturers' own sites,
 so every spec on this site can be checked against the page it came from.
 Almost all of them read "Available to order", because that is what they are:
 homes NERTO builds for you. The four standing on River Road read "On our

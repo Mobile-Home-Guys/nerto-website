@@ -1,7 +1,7 @@
 /**
  * Cross-file data checks that TypeScript cannot make.
  *
- * The catalogue is generated from two manufacturers' live sites, and the
+ * The catalogue is generated from three manufacturers' live sites, and the
  * hand-maintained files point into it by slug — `lotState` in `lib/homes.ts`
  * says which plans are standing on the lot, a project says which plan it set,
  * a custom page says which series it narrows to. A slug is just a string, so

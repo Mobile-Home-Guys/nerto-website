@@ -64,7 +64,7 @@ export type Listing = {
   status: ListingStatus;
   scenes: Scene[];
 
-  /** Who builds it — "Pine Grove Homes", "Pleasant Valley Homes". */
+  /** Who builds it — "Pine Grove Homes", "Pleasant Valley Homes", "Atlantic Homes". */
   builder?: string;
   /** HUD-code or state-code. Drives the "Mods" bucket. */
   construction?: Construction;
@@ -129,7 +129,7 @@ export type CatalogueEntry = Omit<Listing, "status">;
 /* ------------------------------------------------------------------ *
  * The catalogue
  *
- * Every plan NERTO retails, imported from the two manufacturers it buys
+ * Every plan NERTO retails, imported from the three manufacturers it buys
  * from, in `lib/catalogue.generated.ts`:
  *
  *   Pine Grove Homes — HUD-code manufactured homes, single-section through
@@ -141,11 +141,17 @@ export type CatalogueEntry = Omit<Listing, "status">;
  *   below. The Lake Series is excluded on NERTO's instruction and is not in
  *   the generated file at all.
  *
+ *   Atlantic Homes (Claysburg, PA), a Champion Homes brand — HUD-code
+ *   single- and double-sections, plus six modulars (the Catena and the five
+ *   Innovative plans), which land under Mods. Read from Champion's own model
+ *   pages; dimensions, drawings and photographs checked by eye in the
+ *   importer's `ATLANTIC_CHECKED`.
+ *
  * Do not edit the generated file. Re-import it with:
  *
  *   node scripts/import-manufacturers.mjs homes
  *
- * No prices: neither manufacturer publishes one, and a dealer quotes on
+ * No prices: none of the manufacturers publishes one, and a dealer quotes on
  * options, delivery distance and site work, so the site says "call for
  * pricing" everywhere a price would go.
  * ------------------------------------------------------------------ */

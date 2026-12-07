@@ -1,5 +1,5 @@
 /**
- * Import the catalogue from the two manufacturers NERTO retails.
+ * Import the catalogue from the three manufacturers NERTO retails.
  *
  *   node scripts/import-manufacturers.mjs fetch    # cache the source JSON
  *   node scripts/import-manufacturers.mjs homes    # write lib/catalogue.generated.ts
@@ -22,6 +22,10 @@
  *
  *   Pleasant Valley Homes (Pine Grove, PA) — state-code modular homes, one
  *   collection. The Lake Series is excluded on NERTO's instruction.
+ *
+ *   Atlantic Homes (Claysburg, PA), a Champion Homes brand — HUD-code and
+ *   modular, published on Champion's platform rather than Squarespace. Read
+ *   differently because of it; see "Atlantic Homes" below.
  *
  * What the sources do NOT carry, and this script therefore never invents:
  * price, section count for the modulars, year, HERS index, floor-plan
@@ -474,6 +478,12 @@ async function entries() {
     }
   }
 
+  for (const record of await atlanticRecords()) {
+    const entry = atlanticEntry(record);
+    if (entry) out.push(entry);
+    else skipped.push(`${ATLANTIC.key}: ${record.attrs.name ?? record.url}`);
+  }
+
   /* Two collections can carry the same model code. Keep the first and report
      the clash rather than writing a duplicate slug the router cannot resolve. */
   const seen = new Map();
@@ -487,6 +497,503 @@ async function entries() {
     unique.push(e);
   }
   return { entries: unique, skipped };
+}
+
+/* ------------------------------------------------------------------ *
+ * Atlantic Homes (Claysburg, PA) — a Champion Homes brand
+ *
+ * Not Squarespace: Atlantic's models are published on Champion's own
+ * platform at atlantichomespa.com, one server-rendered page per model, listed
+ * in that site's models sitemap. Every page carries its facts as attributes on
+ * <body> — `data-model-name`, `-beds`, `-baths`, `-footage`, `-house-type`
+ * (Single-/Multi-Section), `-building-code` (HUD, MOD, or "HUD or MOD"),
+ * `-series` and `-series-factory-brand` — and that is what this reads, not
+ * the page copy. The gallery is in labelled panels (`panel-floor-plans`,
+ * `panel-elevation`, `panel-photos`), images on Champion's Scene7 CDN.
+ *
+ * What the pages do NOT carry as text: dimensions. Those are only on the
+ * drawings, so they were read off the drawings by eye and written into
+ * `ATLANTIC_CHECKED` below, together with which drawing and which
+ * photographs each home uses. Champion reuses pictures between sister plans —
+ * the 1666H22197 page shows a 1676H exterior and a photograph from another
+ * Champion series, the 52' Catena page shows a 60' Catena — so nothing is
+ * taken from a gallery unless it has been looked at.
+ *
+ * A model the table does not know (new upstream) is still imported, from its
+ * page attributes, with its first drawing and no photographs, and reported,
+ * so it can be looked at and added.
+ * ------------------------------------------------------------------ */
+
+const ATLANTIC = {
+  key: "atlantic",
+  url: "https://www.atlantichomespa.com/models",
+  sitemap: "https://www.atlantichomespa.com/models-sitemap.xml",
+  builder: "Atlantic Homes",
+};
+
+/**
+ * Box width on the drawing → the nominal width everyone says out loud.
+ * Atlantic's own model codes spell the nominal figure — 1466H… is drawn
+ * 13'4" wide, 2852H… 26'8", 3260H… 30'4" — so this is their mapping, not ours.
+ */
+const ATLANTIC_NOMINAL_WIDTH = { "13'4\"": 14, "15'2\"": 16, "23'4\"": 24, "26'8\"": 28, "30'4\"": 32 };
+
+/**
+ * Read by eye, December 2026, from every model page and every drawing on it.
+ *
+ *   dims    the box size on the drawing, where one drawing settles it
+ *   plans   which floor-plan images to publish, in order (several are stacked)
+ *   scenes  which photograph fills which scene, by Scene7 filename
+ *
+ * Every multi-section plan here was checked to be two sections wide
+ * (23'4"–30'4"); Champion's "Multi-Section" is written as `double` on that
+ * basis, and a new model is not assumed to be.
+ */
+const ATLANTIC_CHECKED = {
+  /* Photographs named "Catena 60" are of a 60' Catena and are not used on this 52' plan. */
+  "catena": {
+    dims: `26'8" × 52'`,
+    plans: ["atlantic-homes-catena-52-wide"],
+    scenes: { living: "007-Catena-living-room-4", kitchen: "Catena-kitchen-4", bath: "Catena-master-bath-2" },
+  },
+  "catena-2-10-by-atlantic": {
+    dims: `26'8" × 52'`,
+    plans: ["Main-122-Catena-2-10-2"],
+    scenes: { exterior: "007-catena-2-10-exterior-4-1", living: "007-catena-2-10-staged-living-room-1-2", kitchen: "007-catena-2-10-staged-kitchen-1-1", bedroom: "007-catena-2-10-staged-primary-bedroom-1", bath: "007-catena-2-10-primary-bath-1-1" },
+  },
+  /* A 58'8" variant is also published; the 56' is the one the published 1,493 sq ft describes. */
+  "ctn2-25-by-atlantic": {
+    dims: `26'8" × 56'`,
+    plans: ["007-catena-catena-2-25-by-atlantic-56-standard"],
+    scenes: { exterior: "CNT2-25 Exterior (4)", living: "CNT2-25 Staged (4)", kitchen: "CNT2-25 Staged (2)", bath: "CNT2-25 Primary Bath (1)" },
+  },
+  "essentials-1666h22197": {
+    plans: [],
+    scenes: { living: "Essentials-1666H22197-VS-Living-Room-2", kitchen: "Essentials--1666H-Kitchen-2", bedroom: "Essentials-1666H22197-VS-Primary-Bedroom", bath: "Essentials-1666H22197-Primary-Bath-2" },
+  },
+  "essentials-1676h32197": {
+    dims: `15'2" × 76'`,
+    plans: ["007-atlantic-homes-essentials-1676h32197"],
+    scenes: { exterior: "Essentials-1676H32197-exterior", kitchen: "Essentials-1676H-Kitchen-3" },
+  },
+  "essentials-26402": {
+    dims: `26'8" × 72'`,
+    plans: ["essentials-26402-standard-800x348"],
+    scenes: { living: "Essentials-26402-Living-Room-3", kitchen: "Essentials-26402-Kitchen-2", bedroom: "Essentials-26402-Primary-Bedroom-2", bath: "Essentials-26402-Primary-Bath-2" },
+  },
+  "essentials-26610": {
+    dims: `15'2" × 72'`,
+    plans: ["007-atlantic-essentials-essentials26610-main-image"],
+    scenes: { exterior: "007-atlantic-essentials-essentials26610-exterior-1", living: "007-atlantic-essentials-essentials26610-living-room-1", kitchen: "007-atlantic-essentials-essentials26610-kitchen-1", bedroom: "007-atlantic-essentials-essentials26610-primary-bedroom-1", bath: "007-atlantic-essentials-essentials26610-primary-bath-1" },
+  },
+  "essentials-2852h32475": {
+    dims: `26'8" × 52'`,
+    plans: ["007-atlantic-essentials-essentials2852H32475-main-image"],
+    scenes: { exterior: "007-atlantic-essentials-essentials2852H32475-exterior-1", living: "007-atlantic-essentials-essentials2852H32475-living-room-1", kitchen: "007-atlantic-essentials-essentials2852H32475-kitchen-2", bedroom: "007-atlantic-essentials-essentials2852H32475-priamry-bed-2", bath: "007-atlantic-essentials-essentials2852H32475-primary-bath-1" },
+  },
+  "essentials-2856h32439": {
+    dims: `26'8" × 56'`,
+    plans: ["007-essentials-2856h32439-standard"],
+    scenes: { exterior: "007-essentials-2856h32439-exterior-1", living: "007-essentials-2856h32439-living-room-1", kitchen: "007-essentials-2856h32439-kitchen-1", bedroom: "007-essentials-2856h32439-primary-bedroom-staged-1", bath: "007-essentials-2856h32439-primary-bath-1", porch: "007-essentials-2856h32439-exterior-porch-1" },
+  },
+  /* Drawing gives 60' at the house and 62'8" over the porches; no single box size is claimed. */
+  "essentials-2863h32g04": {
+    plans: ["essentials-2863h32g04-standard"],
+    scenes: { exterior: "007-essentials-2863h32g04-split-roof-elevation", living: "Essentials-2863H32G04-VS-Living-Room-1", kitchen: "Essentials-2863H32G04-VS-Kitchen", bedroom: "Essentials-2863H32G04-VS-Primary-Bedroom", bath: "Essentials-2863H32G04-Primary-Bath-1" },
+  },
+  "essentials-2864h32373": {
+    dims: `26'8" × 64'`,
+    plans: ["essentials-2864h32373-standard-800x387"],
+    scenes: { exterior: "007 Essentials 2864H32373 Elevation HR", living: "Essentials-2864H32373-Living-Room-1", kitchen: "Essentials-2864H32373-Kitchen-4", bath: "Essentials-2864H32373-Primary-Bath-1" },
+  },
+  "essentials-a23801": {
+    dims: `26'8" × 38'`,
+    plans: ["essentials-2832h31234-a23801-standard"],
+    scenes: { exterior: "essentials-a23801-exterior", living: "Essentials-23801-Living-Room-1", kitchen: "Essentials 23801 Kitchen 3 Edit", bedroom: "Essentials-23801-Primary-Bedroom-3", bath: "Essentials-23801-Primary-Bath" },
+  },
+  "essentials-a24402": {
+    dims: `26'8" × 44'`,
+    plans: ["essentials-2844h32062-a24402-standard"],
+    scenes: { exterior: "Essentials-24402-Exterior-1", living: "Essentials-24402-Living-and-Kitchen", kitchen: "Essentials-24402-Kitchen-5", bedroom: "E-24402 master bedroom 2", bath: "Essentials-24402-Master-Bath-3" },
+  },
+  "essentials-a24403": {
+    dims: `26'8" × 44'`,
+    plans: ["essentials-2844h32233-a24403-44-standard"],
+  },
+  "essentials-a24807": {
+    dims: `26'8" × 48'`,
+    plans: ["24807-standard"],
+    scenes: { exterior: "Essentials-A24807-exterior" },
+  },
+  "essentials-a25002": {
+    plans: [],
+    scenes: { exterior: "essentials-a25002-ext", living: "Essentials-A25002-living-room-3", kitchen: "Essentials-A25002-kitchen-3", bath: "Essentials-A25002-master-bath-4" },
+  },
+  "essentials-a25207": {
+    dims: `26'8" × 52'`,
+    plans: ["essentials-2852h32235-a25207-standard"],
+    scenes: { living: "Essentials A25207 living room 3", kitchen: "Essentials A25207 kitchen 1", bedroom: "Essentials A25207 master bedroom 1", bath: "Essentials A25207 master bathroom 1" },
+  },
+  "essentials-a25211": {
+    dims: `26'8" × 52'`,
+    plans: ["essentials-2852h32236-a25211-standard"],
+    scenes: { exterior: "Essential-A25211-Exterior-1", living: "Essential-A25211-Living-Room-3-claysburg", kitchen: "Essential-A25211-Kitchen-4-claysburg", bath: "Essential-A25211-Primary-Bath-1-claysburg" },
+  },
+  "essentials-a25216": {
+    dims: `26'8" × 52'`,
+    plans: ["essentials-2852h32237-a25216-standard"],
+    scenes: { living: "Essentials-A25216-living-room-1", kitchen: "Essentials-A25216-kitchen-2", bath: "Essentials-A25216-master-bath-1" },
+  },
+  "essentials-a25609": {
+    dims: `26'8" × 56'`,
+    plans: ["essentials-2856h132239-a25609-standard"],
+    scenes: { exterior: "essentials-a25609-exterior" },
+  },
+  "essentials-a25615": {
+    dims: `26'8" × 56'`,
+    plans: ["essentials-2856h32240-a25615-standard"],
+    scenes: { exterior: "Essentials-A-25615-Exterior-3", living: "Essentials-A-25615-Living-Room-1", kitchen: "Essentials-A-25615-Kitchen-4", bedroom: "Essentials-A-25615-Master-Bedroom-1", bath: "Essentials-A-25615-Master-Bath-1" },
+  },
+  "essentials-a26003": {
+    dims: `26'8" × 60'`,
+    plans: ["essentials-2860h32034-a26003-standard"],
+    scenes: { exterior: "Essentials-A26003-exterior" },
+  },
+  "essentials-a26006": {
+    dims: `26'8" × 60'`,
+    plans: ["essentials-2860h32241-a26006-standard"],
+    scenes: { living: "essentials-a-26006-living-room-2", kitchen: "essentials-a-26006-kitchen-4", bedroom: "essentials-a-26006-master-bedroom-1", bath: "essentials-a-26006-master-bathroom-1" },
+  },
+  "essentials-a26008": {
+    dims: `26'8" × 60'`,
+    plans: ["26008-standard"],
+    scenes: { exterior: "Essentials-A26008-exterior-1", living: "Essentials-A26008-living-room-1", kitchen: "Essentials-A26008-kitchen-1A", bath: "Essentials-A26008-master-bath-1" },
+  },
+  "essentials-a26010": {
+    dims: `26'8" × 60'`,
+    plans: ["007-claysburg-essentials-2860h32263-a26010-standard-800x401"],
+    scenes: { exterior: "Essentials-A-26010-Exterior-3", living: "Essentials-A-26010-Living-Room-2", kitchen: "Essentials-A-26010-Kitchen-2", bedroom: "Essentials-A-26010-Master-Bedroom-3", bath: "Essentials-A-26010-Master-Bath-3" },
+  },
+  "essentials-a26202": {
+    dims: `26'8" × 62'`,
+    plans: ["essentials-2862h32242-a26202-standard"],
+    scenes: { exterior: "essentials-26202-ext", living: "Essentials-A26202-living-room-4", kitchen: "Essentials-A26202-kitchen-4", bath: "Essentials-A26202-master-bath-4" },
+  },
+  /* Champion publishes 60', 64', 68' and 72' drawings; the 64' is the one the published 1,707 sq ft describes. */
+  "essentials-a26402": {
+    dims: `26'8" × 64'`,
+    plans: ["_0000s_0012_essentials-h32047-64-standard"],
+    scenes: { exterior: "essentials-a26402-exteriora", living: "Essentials-A26402-living-room-1", kitchen: "Essentials-A26402-Kitchen-8-2023", bedroom: "Essentials-A26402-Primary-Bedroom-3-2023", bath: "Essentials-A26402-Primary-Bath-6-2023" },
+  },
+  "essentials-a27601": {
+    dims: `26'8" × 76'`,
+    plans: ["essentials-2876h42243-a27601-standard"],
+    scenes: { exterior: "Essentials-A27601-elevation" },
+  },
+  "essentials-a44830": {
+    dims: `26'8" × 48'`,
+    plans: ["Essentials-2848H32246-A44830-Main-Image"],
+  },
+  "essentials-a45231": {
+    dims: `26'8" × 52'`,
+    plans: ["essentials-2852h32233-a45231-52-standard"],
+  },
+  "essentials-a46026": {
+    dims: `26'8" × 60'`,
+    plans: ["007-essentials-a46026-main-image"],
+    scenes: { exterior: "007-essentials-a46026-exterior-1", living: "007-essentials-a46026-living-room-1", kitchen: "007-essentials-a46026-kitchen-1", bedroom: "007-essentials-a46026-primary-bedroom-1", bath: "007-essentials-a46026-primary-bath-1" },
+  },
+  /* Two different 64' four-bedroom layouts are published under this code; the first one Champion lists is used. */
+  "essentials-a46427": {
+    dims: `26'8" × 64'`,
+    plans: ["Essentials-2864H42264-A46427-Main-Image"],
+    scenes: { exterior: "Essentials-46427-Exterior-1-", living: "Essentials-46427-Living-Room-3-", kitchen: "Essentials-46427-Kitchen-1", bedroom: "Essentials-46427-Master-Bedroom-3-", bath: "Essentials-46427-Master-Bath-3-" },
+  },
+  "essentials-b24201": {
+    dims: `23'4" × 42'`,
+    plans: ["Essentials-B24201-Main-Image"],
+  },
+  "essentials-b24401": {
+    dims: `23'4" × 44'`,
+    plans: ["Essentials-2444H32029-B24401-Main-Image"],
+  },
+  "essentials-b74852": {
+    dims: `23'4" × 48'`,
+    plans: ["Essentials-2448H32160-B74852-Main-Image"],
+  },
+  "essentials-e25211": {
+    dims: `30'4" × 52'`,
+    plans: ["essentials-e25211-standard"],
+    scenes: { exterior: "essentials-e-25211-ext", living: "Essentials-E25211-living-room-3", kitchen: "Essentials-E25211-kitchen-6", bath: "Essentials-E25211-master-bath-2" },
+  },
+  "essentials-e46028": {
+    dims: `30'4" × 60'`,
+    plans: ["Essentials-3260H32182-E46028-Main-Image"],
+  },
+  "essentials-e47632": {
+    dims: `30'4" × 76'`,
+    plans: ["Essentials-3276H43249-E47632-Main-Image"],
+  },
+  /* Five drawings, one per length Champion offers (54', 60', 60' two-bed, 66', 66'); stacked, the 54' first because it is the one the published 720 sq ft describes. No single box size is claimed. */
+  "essentials-f25401": {
+    plans: ["f25401-54-1454h21030-standard", "f25401-60-1460h22030-standard", "f25401-60-2bed-1460h31030-standard", "f25401-66-1466h32030-standard", "f25401-66-1466h31030-standard"],
+    scenes: { exterior: "F25401 Exterior 10", living: "F25401 Living Room Staged (1)", kitchen: "F25401 Kitchen (3)", bedroom: "F25401 Primary Bedroom Staged", bath: "F25401 Primary Bath1" },
+  },
+  "essentials-f26005": {
+    dims: `13'4" × 60'`,
+    plans: ["Essentials-1460H21118-Main-Image"],
+  },
+  "essentials-f26610": {
+    dims: `13'4" × 66'`,
+    plans: ["f26610-1466h32082-standard"],
+  },
+  "essentials-f26628": {
+    dims: `13'4" × 66'`,
+    plans: ["f26628-1466h22031-standard"],
+  },
+  "essentials-f44831": {
+    dims: `13'4" × 48'`,
+    plans: ["007-atlantic-homes-essentials-f44831"],
+  },
+  /* The only drawing published is a 66' three-bedroom (1466H31118), which is not the 747 sq ft two-bedroom the page lists, so no plan is shown. */
+  "essentials-f45626": {
+    plans: [],
+  },
+  "essentials-f46025": {
+    dims: `13'4" × 60'`,
+    plans: ["007-atlantic-homes-essentials-f46025"],
+    scenes: { living: "Essentials 46025 living room 2", kitchen: "Essentials 46025 kitchen 5" },
+  },
+  "essentials-l27602": {
+    dims: `15'2" × 76'`,
+    plans: ["007-claysburg-l27602-1676h32132-standard-800x222"],
+    scenes: { exterior: "e-27602-elevation", living: "E-27602 family room 4", kitchen: "E-27602 kitchen 2", bedroom: "E-27602 master bedroom 3", bath: "E-27602 master bathroom" },
+  },
+  "essentials-l27607": {
+    dims: `15'2" × 76'`,
+    plans: ["007-claysburg-essentials-l27607-1676h32124-standard-800x222"],
+    scenes: { exterior: "Essentials-27607-Exterior-1", living: "Essentials-27607-Living-Room-2", kitchen: "Essentials-27607-Kitchen-4", bedroom: "Essentials-27607-Master-Bedroom-1", bath: "Essentials-27607-Master-Bath-1" },
+  },
+  "essentials-l27612": {
+    dims: `15'2" × 76'`,
+    plans: ["007-essentials-l27612-main-image"],
+    scenes: { exterior: "007-essentials-l27612-exterior-1", living: "007-essentials-l27612-living-room-1", kitchen: "007-essentials-l27612-kitchen-1", bedroom: "007-essentials-l27612-primary-bedroom-1", bath: "007-essentials-l27612-primary-bath-1", porch: "007-essentials-l27612-porch" },
+  },
+  "essentials-l27618": {
+    dims: `15'2" × 76'`,
+    plans: ["007-claysburg-essentials-l27618-1676h32125-standard-800x220"],
+    scenes: { exterior: "Essentials-L-27618-Exterior-2", living: "Essentials-L-27618-Living-Room-1", kitchen: "Essentials-L-27618-Kitchen-3", bedroom: "Essentials-L-27618-Master-Bedroom-4", bath: "Essentials-L-27618-Master-Bath-1" },
+  },
+  "foundations-2848h32369": {
+    plans: [],
+    scenes: { living: "Foundations-2848H32369-VS-Living-Room-1", bedroom: "Foundations-2848H32369-VS-Primary-Bedroom", bath: "Foundations-2848H32369-Primary-Bath-2" },
+  },
+  "foundations-a34426": {
+    dims: `26'8" × 44'`,
+    plans: ["foundations-a34426-standard-v2"],
+    scenes: { living: "Foundation-A34426-Living-Room-3", kitchen: "Foundation-A34426-Kitchen-1", bath: "Foundation-A34426-Primary-Bath-1" },
+  },
+  "foundations-a34826": {
+    dims: `26'8" × 48'`,
+    plans: ["Foundations-A34826-main-image"],
+  },
+  "foundations-f35227": {
+    dims: `13'4" × 52'`,
+    plans: ["Foundations-F35227-main-image"],
+  },
+  "foundations-f35625": {
+    dims: `13'4" × 56'`,
+    plans: ["foundations-f35625-standard"],
+  },
+  "foundations-f36627": {
+    plans: [],
+    scenes: { exterior: "foundations-f36627-exterior", living: "foundations-f36627-living-room1", kitchen: "foundations-f36627-kitchen2", bath: "foundations-f36627-master-bath" },
+  },
+  "foundations-f36628": {
+    dims: `13'4" × 66'`,
+    plans: ["Foundations-F36628-main-image"],
+  },
+  "foundations-l36626": {
+    dims: `15'2" × 66'`,
+    plans: ["Foundations-L36626-main-image"],
+  },
+  "foundations-l37625": {
+    dims: `15'2" × 76'`,
+    plans: ["Foundations-L37625-main-image"],
+  },
+  /* The three A94888 pages share one photo shoot; Champion does not say which length was photographed. */
+  "innovative-a94888-48": {
+    plans: [],
+    scenes: { exterior: "Innovative-A-94888-Exterior-1", living: "Innovative-A-94888-Living-Room-1", kitchen: "Innovative-A-94888-Kitchen-1", bedroom: "Innovative-A-94888-Master-Bedroom-1", bath: "Innovative-A-94888-Master-Bath-1" },
+  },
+  "innovative-a94888-52": {
+    dims: `26'8" × 52'`,
+    plans: ["innovative-a-94888-52-standard"],
+    scenes: { living: "Innovative-A-94888-Living-Room1", kitchen: "Innovative-A-94888-Kitchen1", bedroom: "Innovative-A-94888-MasterBedroom-1", bath: "Innovative-A-94888-MasterBath-1" },
+  },
+  "innovative-a94888-56": {
+    dims: `26'8" × 56'`,
+    plans: ["innovative-a94888-56-standard"],
+    scenes: { exterior: "Innovative-A94888-Exterior-1", living: "Innovative-A94888-LivingRoom-1", kitchen: "InnovativeA94888-Kitchen1", bedroom: "Innovative-A94888-MasterBedroom-1", bath: "Innovative-A94888-MasterBath-1" },
+  },
+  "innovative-a95489": {
+    dims: `26'8" × 54'`,
+    plans: ["innovative-a95489-standard"],
+    scenes: { exterior: "innovative-a95489-elevation" },
+  },
+  "innovative-a95690": {
+    dims: `26'8" × 56'`,
+    plans: ["innovative-a95690-standard"],
+    scenes: { exterior: "Innovative--A95690-elevation" },
+  },
+  "odyssey-claysburg": {
+    dims: `26'8" × 60'`,
+    plans: ["odyssey-2860-standard-claysburg"],
+    scenes: { exterior: "Odyssey---Claysburg-Exterior-1", living: "Odyssey---Claysburg-Living-Room-1", kitchen: "Odyssey-Claysburg-Kitchen-5", bedroom: "Odyssey---Claysburg-Master-Bedroom-1", bath: "Odyssey---Claysburg-Master-Bath-1" },
+  },
+};
+
+const SCENE7 = /https:\/\/s7d9\.scene7\.com\/is\/image\/championhomes\/[^"?'\s<>]+/g;
+
+const atlanticName = (url) => safeDecode(url.split("/").pop() ?? "");
+
+/** One model page, reduced to the facts and the gallery panels. */
+function parseAtlanticPage(html, url) {
+  const body = html.match(/<body\b[^>]*>/)?.[0] ?? "";
+  const attrs = {};
+  for (const [, k, v] of body.matchAll(/data-model-([a-z-]+)="([^"]*)"/g)) attrs[k] = strip(v);
+
+  const panels = {};
+  const parts = html.split(/id="panel-([a-z0-9-]+)"/);
+  for (let i = 1; i < parts.length; i += 2) {
+    const chunk = parts[i + 1].split('cmp-gallery-modal__tab-panel"')[0];
+    const list = (panels[parts[i]] ??= []);
+    for (const m of chunk.matchAll(SCENE7)) if (!list.includes(m[0])) list.push(m[0]);
+  }
+
+  const list = html.match(/<ul class="cmp-productdetails__features__list">([\s\S]*?)<\/ul>/)?.[1] ?? "";
+  const features = [...list.matchAll(/<li>([\s\S]*?)<\/li>/g)]
+    .map(([, li]) => strip(li.replace(/<svg[\s\S]*?<\/svg>/g, "")))
+    .filter(Boolean);
+
+  return { url, attrs, panels, features };
+}
+
+async function atlanticRecords() {
+  const urls = await cached("atlantic/models.json", async () => {
+    const res = await fetch(ATLANTIC.sitemap);
+    if (!res.ok) throw new Error(`atlantic sitemap: HTTP ${res.status}`);
+    const xml = await res.text();
+    return [...xml.matchAll(/<loc>([^<]+\/models\/[^<]+)<\/loc>/g)].map((m) => m[1]);
+  });
+  const out = [];
+  for (const url of urls) {
+    const slug = url.split("/").pop();
+    out.push(
+      await cached(`atlantic/${slug}.json`, async () => {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+        return parseAtlanticPage(await res.text(), url);
+      }),
+    );
+  }
+  return out;
+}
+
+const ATLANTIC_SECTIONS = { "Single-Section": "single", "Multi-Section": "double" };
+
+/** One Atlantic page to one catalogue entry, or null when it cannot be read. */
+function atlanticEntry(record) {
+  const a = record.attrs;
+  const slug = record.url.split("/").pop();
+  const beds = int(a.beds);
+  const baths = Number(a.baths);
+  const sqft = int(a.footage);
+  if (!a.name || !beds || !Number.isFinite(baths) || !sqft) return null;
+  /* Claysburg only: Champion also runs an Atlantic plant in North Carolina. */
+  if (!/Claysburg/i.test(a["series-factory-brand"] ?? "")) return null;
+
+  const checked = ATLANTIC_CHECKED[slug];
+  const dims = checked?.dims?.match(/^(\d+'(?:\d+")?) × (\d+)'$/);
+  const rest = a.series && a.name.startsWith(a.series) ? a.name.slice(a.series.length).trim() : "";
+
+  return {
+    slug,
+    name: a.name,
+    builder: ATLANTIC.builder,
+    /* "HUD or MOD" is offered to either code; it is filed as manufactured,
+       the code it is built to unless a buyer asks otherwise. */
+    construction: a["building-code"] === "MOD" ? "modular" : "manufactured",
+    series: a.series || undefined,
+    model: /^[A-Z]?\d[\dA-Z-]*$/i.test(rest) ? rest : undefined,
+    beds,
+    baths,
+    sqft,
+    sections: checked
+      ? ATLANTIC_SECTIONS[a["house-type"]]
+      : a["house-type"] === "Single-Section"
+        ? "single"
+        : undefined,
+    widthFt: dims ? ATLANTIC_NOMINAL_WIDTH[dims[1]] : undefined,
+    lengthFt: dims ? Number(dims[2]) : undefined,
+    dimensions: checked?.dims,
+    features: record.features.length
+      ? [{ group: "Available features (standard or optional — ask which)", items: record.features }]
+      : undefined,
+    sourceUrl: record.url,
+    _sourceKey: ATLANTIC.key,
+    _atlantic: record,
+  };
+}
+
+const scene7 = async (url, format) => {
+  const res = await fetch(`${url}?wid=2000&fmt=${format}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return Buffer.from(await res.arrayBuffer());
+};
+
+/**
+ * Atlantic's drawings and photographs, exactly as `ATLANTIC_CHECKED` names
+ * them. A name the page no longer carries is reported and skipped, never
+ * substituted. Resumable like the rest: a file on disk is not re-fetched.
+ */
+async function atlanticImages(list) {
+  let plans = 0;
+  let photos = 0;
+  for (const e of list.filter((x) => x._sourceKey === ATLANTIC.key)) {
+    const record = e._atlantic;
+    const all = Object.values(record.panels).flat();
+    const byName = (name) => all.find((u) => atlanticName(u) === name);
+    const checked = ATLANTIC_CHECKED[e.slug];
+    if (!checked) console.log(`  ? ${e.slug}: not yet checked by eye — add it to ATLANTIC_CHECKED`);
+
+    const planNames = checked?.plans ?? (record.panels["floor-plans"] ?? []).slice(0, 1).map(atlanticName);
+    const planFile = path.join(OUT_PLANS, `${e.slug}.webp`);
+    if (planNames.length && !existsSync(planFile)) {
+      const urls = planNames.map(byName);
+      const missing = planNames.filter((_, i) => !urls[i]);
+      if (missing.length) console.warn(`  ! ${e.slug}: drawing gone from the page: ${missing.join(", ")}`);
+      else {
+        const buffers = [];
+        for (const u of urls) buffers.push(await scene7(u, "png"));
+        await writePlanSheets(buffers, planFile);
+        plans++;
+      }
+    }
+
+    for (const [kind, name] of Object.entries(checked?.scenes ?? {})) {
+      const file = path.join(OUT_PHOTOS, e.slug, `${kind}.webp`);
+      if (existsSync(file)) continue;
+      const url = byName(name);
+      if (!url) {
+        console.warn(`  ! ${e.slug}/${kind}: ${name} gone from the page`);
+        continue;
+      }
+      await writePhoto(await scene7(url, "jpg&qlt=90"), file);
+      photos++;
+    }
+  }
+  console.log(`  Atlantic: ${plans} drawings, ${photos} photographs written`);
 }
 
 /* ------------------------------------------------------------------ *
@@ -534,6 +1041,10 @@ function serialise(e, hasPlan) {
     e.style && `style: ${lit(e.style)}`,
     hasPlan && `planImage: ${lit(`/photos/plans/${e.slug}.webp`)}`,
     e.story && `story: [${e.story.map(lit).join(", ")}]`,
+    e.features &&
+      `features: [${e.features
+        .map((g) => `{ group: ${lit(g.group)}, items: [${g.items.map(lit).join(", ")}] }`)
+        .join(", ")}]`,
     `scenes: [${scenesFor(e)
       .map((s) => `{ kind: ${lit(s.kind)}, caption: ${lit(s.caption)} }`)
       .join(", ")}]`,
@@ -548,7 +1059,7 @@ async function writeHomes() {
   const header = `/**
  * THE IMPORTED CATALOGUE — GENERATED FILE, DO NOT EDIT BY HAND.
  *
- * Written by \`node scripts/import-manufacturers.mjs homes\` from the two
+ * Written by \`node scripts/import-manufacturers.mjs homes\` from the three
  * manufacturers NERTO retails. Every figure below was read from the model
  * page named in its \`sourceUrl\` and can be checked against it in one click.
  *
@@ -557,11 +1068,11 @@ async function writeHomes() {
  * \`lib/homes.ts\`, which is applied over this file, so re-running the import
  * never overwrites it.
  *
- * ${list.length} plans: ${SOURCES.map(
-   (s) => `${list.filter((e) => e._sourceKey === s.key).length} ${s.key}`,
- ).join(", ")}.
+ * ${list.length} plans: ${[...SOURCES, ATLANTIC]
+   .map((s) => `${list.filter((e) => e._sourceKey === s.key).length} ${s.key}`)
+   .join(", ")}.
  *
- * No prices. Neither manufacturer publishes one — a home is quoted on
+ * No prices. None of the manufacturers publishes one — a home is quoted on
  * options, site work and delivery distance — so the site says "call for
  * pricing" everywhere a price would go, rather than inventing a figure.
  */
@@ -707,7 +1218,8 @@ async function matchGalleries(list) {
 
   const pairs = [];
   for (const entry of list) {
-    if (entry._sourceKey === "pv") continue;
+    /* Pine Grove's galleries are Pine Grove's: never matched to another builder. */
+    if (!entry._sourceKey.startsWith("pg-")) continue;
     const key = galleryKey(entry.slug);
     if (!key) continue;
     /* Exact prefix first; then allow a gallery that omitted the letter
@@ -955,7 +1467,7 @@ async function photos() {
   let plans = 0;
   let exteriors = 0;
 
-  for (const e of list) {
+  for (const e of list.filter((x) => x._sourceKey !== ATLANTIC.key)) {
     /* Resumable: an image already on disk is never re-fetched, so a run that
        dies half way through picks up where it stopped. Delete the file to
        force a refresh. */
@@ -987,6 +1499,7 @@ async function photos() {
 
   await pvPlans(list);
   await galleries(list);
+  await atlanticImages(list);
 }
 
 /**
@@ -1151,7 +1664,7 @@ async function writeManifest() {
  * really in \`public/photos/homes/\`, so a key here always has a file behind
  * it. Page heroes and one-off images are hand-written in \`lib/photos.ts\`.
  *
- * ${rows.length} photographs. Two kinds, and they are not equally true:
+ * ${rows.length} photographs. Three kinds, and they are not equally true:
  *
  *   Pleasant Valley's exterior RENDERINGS, one per modular plan. A rendering
  *   is a drawing of a house that has not been built on your lot yet.
@@ -1160,7 +1673,12 @@ async function writeManifest() {
  *   photographs of that model at Pine Grove, not of the particular house on
  *   River Road.
  *
- * Neither is a photograph of NERTO's yard. Photograph the lot, drop the files
+ *   Atlantic Homes' photographs and exterior renderings, as Champion
+ *   publishes them on each model page, every one checked by eye against the
+ *   model it is filed under (\`ATLANTIC_CHECKED\` in the import script). Some
+ *   interiors are virtually staged; that is how Atlantic publishes them.
+ *
+ * None is a photograph of NERTO's yard. Photograph the lot, drop the files
  * in over these, and delete the photography note in
  * \`components/site-footer.tsx\`.
  */
