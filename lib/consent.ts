@@ -94,6 +94,8 @@ export function onTrackingState(listener: (s: TrackingState) => void): () => voi
   return () => window.removeEventListener(STATE_EVENT, handler);
 }
 
+import { gtag } from "./google-ads";
+
 type Fn = (...args: unknown[]) => void;
 
 function publish(state: TrackingState) {
@@ -102,13 +104,7 @@ function publish(state: TrackingState) {
 }
 
 function gtagPush(...args: unknown[]) {
-  const w = window as unknown as { gtag?: Fn; dataLayer?: unknown[] };
-  if (typeof w.gtag === "function") return w.gtag(...args);
-  // gtag reads an Arguments object, not an array.
-  (function push() {
-    // eslint-disable-next-line prefer-rest-params
-    (w.dataLayer ??= []).push(arguments);
-  }).apply(null, args);
+  gtag()?.(...args);
 }
 
 function remember(choice: TrackingChoice | null) {
