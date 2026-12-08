@@ -15,6 +15,8 @@
  *     (`components/phone-tap-tracking.tsx`).
  */
 
+import { trackingState } from "./consent";
+
 const raw = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
 /** Digits only, so a stray value in the variable cannot reach a script tag. */
 export const META_PIXEL_ID: string | undefined = raw && /^\d{6,20}$/.test(raw) ? raw : undefined;
@@ -49,6 +51,8 @@ function newId(): string {
  */
 export function leadEventId(): string | undefined {
   if (!META_PIXEL_ID || typeof window === "undefined") return undefined;
+  /* Declined, opted out, or not yet asked: no Meta event for this lead. */
+  if (trackingState() !== "on") return undefined;
   try {
     const stored = window.sessionStorage.getItem(LEAD_KEY);
     if (stored && EVENT_ID_PATTERN.test(stored)) return stored;

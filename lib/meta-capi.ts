@@ -18,12 +18,17 @@
  * Never throws and never slows a lead by more than a few seconds: a failure
  * is logged and the visitor still lands on the thank-you page.
  *
+ * Nothing is sent when the visitor declined or opted out of ad tracking, sent
+ * Global Privacy Control, or is in a consent country (`lib/consent.ts`) and
+ * did not accept.
+ *
  * `META_TEST_EVENT_CODE`, when set, sends to Events Manager's Test events tab
  * instead of counting.
  */
 import { createHash } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { EVENT_ID_PATTERN, META_PIXEL_ID } from "./meta-pixel";
+import { needsConsent } from "./consent";
 import type { SiteLead } from "./ghl/lead";
 
 const GRAPH = "https://graph.facebook.com/v21.0";
@@ -101,6 +106,9 @@ export async function sendMetaLead(lead: SiteLead, contactId?: string): Promise<
     let fbc: string | undefined;
     try {
       const h = await headers();
+      const tracking = lead.attribution?.tracking;
+      if (tracking === "off" || h.get("sec-gpc") === "1") return;
+      if (needsConsent(h.get("x-vercel-ip-country")) && tracking !== "on") return;
       ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || undefined;
       userAgent = h.get("user-agent") ?? undefined;
       const c = await cookies();

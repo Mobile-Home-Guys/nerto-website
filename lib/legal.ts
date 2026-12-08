@@ -25,8 +25,8 @@ export type LegalSection = {
   body: (string | string[])[];
 };
 
-export const privacyUpdated = "2026-12-07";
-export const termsUpdated = "2026-01-01";
+export const privacyUpdated = "2026-12-08";
+export const termsUpdated = "2026-12-08";
 
 export const privacy: LegalSection[] = [
   {
@@ -56,15 +56,28 @@ export const privacy: LegalSection[] = [
   {
     heading: "Measuring our ads",
     body: [
-      "This site uses Google's and Meta's measurement tags to count visits and enquiries that come from our ads. They set their own cookies in your browser.",
-      "When you send an enquiry, a scrambled (hashed) copy of your email address, phone number and name is shared with Meta so it can tell which of our ads led to enquiries. Your message itself is not shared. You can limit this through your browser's settings and your Google and Facebook ad settings.",
+      "This site uses Google Analytics, the Google Ads tag and the Meta (Facebook) pixel to count visits and enquiries and to see which of our ads they came from. These tools set their own cookies in your browser and receive:",
+      [
+        "The pages you visit on this site, with your IP address, browser and device details, and the ad you clicked to get here, if any.",
+        "That an enquiry was sent or that you tapped our phone number — not what the enquiry said.",
+        "When you send an enquiry, a scrambled (hashed) copy of your email address, phone number and name, sent to Meta from our server (the Meta Conversions API) through the service that runs our advertising, so Meta can match the enquiry to an ad. If the enquiry later becomes a booked appointment, our customer system may send Meta the same scrambled details again.",
+      ],
+      "Google and Meta use this under their own privacy policies, and may use it to show you our ads, or others, elsewhere.",
+    ],
+  },
+  {
+    heading: "Your ad choices",
+    body: [
+      "Use the “Do Not Sell or Share My Personal Information” link at the foot of every page to opt out. On that browser, the Meta pixel stops, this website sends nothing to Meta from our server, and Google's advertising data is restricted. We also treat a Global Privacy Control signal from your browser as the same opt-out, automatically.",
+      "Visitors in the European Union, the EEA, the United Kingdom and Switzerland are asked first: until you accept, these tags set no cookies and nothing is sent to Meta. You can change your answer with the same link.",
+      "You can also block cookies in your browser, and change your Google and Facebook ad settings.",
     ],
   },
   {
     heading: "What we do with it",
     body: [
       "We use what you send to answer you — by phone, text or email — and to work out which homes and which lending paths actually fit your situation. Enquiries may be forwarded to the customer-management system we use to keep track of conversations.",
-      "We do not sell your information. We do not pass it to a lender, an insurer or a community without you asking us to.",
+      "We do not sell your information for money, and we do not pass it to a lender, an insurer or a community without you asking us to. Some state laws, such as California's, count the ad measurement above as “selling” or “sharing”; the opt-out in “Your ad choices” covers it.",
     ],
   },
   {
@@ -77,7 +90,7 @@ export const privacy: LegalSection[] = [
     heading: "Your choices",
     body: [
       "Write to {email} to see what we hold, correct it, or have it deleted. Ask us to stop contacting you and we stop — one message, no retention offer.",
-      "Depending on where you live you may have further rights over your personal information under state law. We honour those requests whether or not the statute strictly applies to us.",
+      "Depending on where you live you may have further rights over your personal information under state law, including to opt out of ads based on your activity. We honour those requests whether or not the statute strictly applies to us, and we will not treat you differently for making one.",
     ],
   },
   {
@@ -137,6 +150,12 @@ export const terms: LegalSection[] = [
     heading: "Enquiries you send",
     body: [
       "Send us accurate information and do not send anyone else's. By sending an enquiry you are asking us to contact you about it, by phone, text or email; you can ask us to stop at any time.",
+    ],
+  },
+  {
+    heading: "Privacy and cookies",
+    body: [
+      "Our privacy policy at /privacy-policy explains what this site collects, including the Google and Meta measurement tags and cookies, and how to opt out. It forms part of these terms.",
     ],
   },
   {

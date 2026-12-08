@@ -8,6 +8,8 @@ import { FloatingCall } from "@/components/floating-call";
 import { GoogleTagPageviews } from "@/components/google-tag-pageviews";
 import { PhoneTapTracking } from "@/components/phone-tap-tracking";
 import { MetaPixel } from "@/components/meta-pixel";
+import { CookieBanner } from "@/components/cookie-banner";
+import { CONSENT_BOOT } from "@/lib/consent";
 import { SiteChrome } from "@/components/site-chrome";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -152,6 +154,10 @@ export default function RootLayout({
           />
         )}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+        {/* Ad-tracking consent: Google's defaults and the visitor's choice,
+            before either tag loads. US visitors are unaffected. See
+            `lib/consent.ts`. */}
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_BOOT }} />
         <noscript>
           {/* Scroll reveals start hidden; without JS they must not stay that way. */}
           <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
@@ -169,6 +175,7 @@ export default function RootLayout({
         <GoogleTagPageviews />
         <PhoneTapTracking />
         <MetaPixel />
+        <CookieBanner />
         <SavedHomesProvider>
           <SiteChrome>
             <SiteHeader />
