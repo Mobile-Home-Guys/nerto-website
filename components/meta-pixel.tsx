@@ -4,16 +4,20 @@ import Script from "next/script";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { META_PIXEL_ID, fbq, pixelBootScript } from "@/lib/meta-pixel";
+import { useTrackingState } from "@/components/use-tracking-state";
 
 /**
  * Loads the Meta pixel and counts a PageView on every in-site navigation.
  * The boot script counts the first page; Next.js navigations after that do
  * not reload the page, so they are sent here (the first render is skipped).
- * Renders nothing while `NEXT_PUBLIC_META_PIXEL_ID` is unset.
+ * Renders nothing while `NEXT_PUBLIC_META_PIXEL_ID` is unset, and nothing
+ * until tracking is `on` (`lib/consent.ts`): a visitor in a consent country
+ * who has not accepted, or anyone opted out, never loads it.
  */
 export function MetaPixel() {
   const pathname = usePathname();
   const first = useRef(true);
+  const state = useTrackingState();
 
   useEffect(() => {
     if (first.current) {
@@ -23,7 +27,7 @@ export function MetaPixel() {
     fbq()?.("track", "PageView");
   }, [pathname]);
 
-  if (!META_PIXEL_ID) return null;
+  if (!META_PIXEL_ID || state !== "on") return null;
   return (
     <Script id="meta-pixel" strategy="afterInteractive">
       {pixelBootScript(META_PIXEL_ID)}

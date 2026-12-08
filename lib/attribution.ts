@@ -18,6 +18,7 @@
  */
 import type { Attribution } from "./ghl/lead";
 import { leadEventId } from "./meta-pixel";
+import { trackingState } from "./consent";
 
 const KEY = "nerto:attribution";
 
@@ -80,6 +81,7 @@ export function attribution(): Attribution {
     ...firstTouch(),
     conversionPage: cap(url.origin + url.pathname),
     ...(metaEventId ? { metaEventId } : {}),
+    tracking: trackingState() === "on" ? "on" : "off",
   };
 }
 
@@ -114,6 +116,7 @@ export function parseAttribution(raw: unknown): Attribution {
     "conversionPage",
     "referrer",
     "metaEventId",
+    "tracking",
     ...PARAMS.map(([, field]) => field),
   ];
   const out: Attribution = {};

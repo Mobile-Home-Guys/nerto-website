@@ -49,6 +49,8 @@ export type Attribution = {
   fbclid?: string;
   /** The Meta Lead event id the browser will also send, so Meta counts the lead once. */
   metaEventId?: string;
+  /** "on" or "off": whether the visitor allowed ad tracking (`lib/consent.ts`). */
+  tracking?: string;
 };
 
 /** The union of everything any form on the site asks. */

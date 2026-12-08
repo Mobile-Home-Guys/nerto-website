@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Container, Icon } from "./ui";
+import { PrivacyChoices } from "./privacy-choices";
 import { legalNav } from "@/lib/navigation";
 import { site } from "@/lib/site";
 
@@ -59,12 +60,13 @@ export function SiteFooter() {
           <span className="hidden sm:inline" aria-hidden>
             ·
           </span>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
             {legalNav.map((item) => (
               <Link key={item.href} href={item.href} className="underline hover:no-underline">
                 {item.label}
               </Link>
             ))}
+            <PrivacyChoices />
           </div>
         </div>
 
