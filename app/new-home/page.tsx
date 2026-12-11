@@ -5,7 +5,8 @@ import { pages } from "@/lib/page-config";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Build a home",
+  title: "Build a New Home in Maine: Find Your Floor Plan",
+  alternates: { canonical: "/new-home" },
   description: `Four questions and ${site.name} narrows the catalogue down to the homes that fit your bedrooms, your ground and your budget. Nothing to sign, no credit pull.`,
   robots: { index: true, follow: true },
 };

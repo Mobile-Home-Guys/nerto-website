@@ -11,7 +11,8 @@ import { projectCover, publishedProjects } from "@/lib/projects";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Past projects",
+  title: "Homes We Have Built and Set Across Maine",
+  alternates: { canonical: "/projects" },
   description: `Homes ${site.name} has actually built and delivered across ${site.stateName} — land found, permits pulled, site work done, home set and finished. Start to finish, by us.`,
 };
 

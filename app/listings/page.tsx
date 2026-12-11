@@ -5,13 +5,15 @@ import { ListingCard } from "@/components/listing-card";
 import { ListingsBrowser } from "@/components/listings-browser";
 import { PageHero } from "@/components/page-hero";
 import { ButtonLink, Container } from "@/components/ui";
-import { hasPrices, listings, priceBounds } from "@/lib/homes";
+import { hasPrices, listings, priceBounds, sizeCategoryOf } from "@/lib/homes";
 import { money } from "@/lib/format";
 import { site } from "@/lib/site";
 import { pages } from "@/lib/page-config";
+import { homeTypePages } from "@/lib/home-types";
 
 export const metadata: Metadata = {
-  title: "Homes for sale",
+  title: "Mobile, Modular & Tiny Homes for Sale in Maine",
+  alternates: { canonical: "/listings" },
   description:
     "Mobile and modular homes from NERTO Homes in Chelsea, Maine — sizes, specs and what it takes to put one on your land.",
 };
@@ -90,6 +92,23 @@ export default function HomesPage() {
         <Suspense fallback={<BrowserFallback />}>
           <ListingsBrowser listings={listings} />
         </Suspense>
+      </Container>
+
+      {/* Rendered on the server, unlike the grid above: these four pages link
+          every plan in the catalogue, which is how a crawler reaches them. */}
+      <Container className="pb-16">
+        <p className="eyebrow">Browse by kind of home</p>
+        <ul className="mt-5 flex flex-wrap gap-3">
+          {homeTypePages
+            .filter((p) => listings.some((l) => sizeCategoryOf(l) === p.bucket))
+            .map((p) => (
+              <li key={p.path}>
+                <ButtonLink href={`/${p.path}`} variant="outline">
+                  {p.label} in {site.stateName}
+                </ButtonLink>
+              </li>
+            ))}
+        </ul>
       </Container>
     </>
   );

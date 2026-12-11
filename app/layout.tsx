@@ -20,6 +20,7 @@ import { currentEvents } from "@/lib/events";
 import { callBar, chatWidget, floatingCall } from "@/lib/page-config";
 import { skin, skinStyles, type FontChoice } from "@/lib/skin";
 import { site } from "@/lib/site";
+import { businessJsonLd, jsonLdScript, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 /* Every family a skin can ask for. `next/font` has to see these calls
@@ -70,8 +71,10 @@ const SKIN_CSS =
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — ${site.tagline}`,
-    template: `%s · ${site.short}`,
+    default: `Mobile & Modular Homes for Sale in Maine | ${site.name}`,
+    /* The full name, not the short one: "NERTO" alone is a brand search, and
+       "NERTO Homes" is what the Google listing and every citation say. */
+    template: `%s | ${site.name}`,
   },
   description: site.description,
   applicationName: site.name,
@@ -164,6 +167,9 @@ export default function RootLayout({
         </noscript>
       </head>
       <body className="flex min-h-full flex-col bg-paper font-sans text-ink">
+        {/* Who the business is, on every page — see `lib/seo.ts`. */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(businessJsonLd())} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(websiteJsonLd())} />
         <Script
           id="google-ads-library"
           src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`}

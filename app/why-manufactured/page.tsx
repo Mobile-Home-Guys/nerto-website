@@ -17,7 +17,8 @@ import { listings } from "@/lib/homes";
 import { pages } from "@/lib/page-config";
 
 export const metadata: Metadata = {
-  title: "Why manufactured",
+  title: "Why Buy a Manufactured Home in Maine",
+  alternates: { canonical: "/why-manufactured" },
   description:
     "Manufactured, modular and mobile are three different things. A plain-English comparison against site-built homes — including the three places where the sceptics are right.",
 };

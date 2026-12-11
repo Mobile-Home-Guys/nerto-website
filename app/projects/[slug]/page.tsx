@@ -33,9 +33,12 @@ export async function generateMetadata(
   const { slug } = await props.params;
   const project = projectBySlug(slug);
   if (!project) return {};
+  /* The town is what a neighbour searches: "new home Winslow Maine". */
+  const where = project.location ? ` in ${project.location}` : "";
   return {
-    title: project.title,
+    title: `${project.title}: A Home We Set${where}`,
     description: project.summary,
+    alternates: { canonical: `/projects/${project.slug}` },
   };
 }
 

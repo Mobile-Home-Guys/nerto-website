@@ -7,9 +7,11 @@ import { ButtonLink, Container, Icon, Section, SectionHeading } from "@/componen
 import { faq } from "@/lib/faq";
 import { pages } from "@/lib/page-config";
 import { site } from "@/lib/site";
+import { jsonLdScript } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Questions",
+  title: "Manufactured & Modular Home Questions, Answered",
+  alternates: { canonical: "/faq" },
   description: `The questions buyers ask ${site.name} before they buy, and the answers, in full. Titling, financing, wind zones, what the price covers and how long the whole thing takes.`,
 };
 
@@ -18,8 +20,19 @@ export default function FaqPage() {
      than 404ing — an indexed link or a printed card outlives the switch. */
   if (!pages.faq || faq.length === 0) redirect("/");
 
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer.join(" ") },
+    })),
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(faqJsonLd)} />
       <PageHero
         photoKey="page/faq"
         index="01"

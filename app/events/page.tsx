@@ -10,7 +10,8 @@ import { pages } from "@/lib/page-config";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Events",
+  title: "Events at Our Chelsea, Maine Home Lot",
+  alternates: { canonical: "/events" },
   description: `Upcoming events at ${site.name} in Chelsea, Maine.`,
 };
 

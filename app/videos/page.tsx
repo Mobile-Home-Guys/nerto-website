@@ -10,7 +10,8 @@ import { site } from "@/lib/site";
 import { populatedTopics, videos } from "@/lib/videos";
 
 export const metadata: Metadata = {
-  title: "Videos",
+  title: "Videos: How Buying a Manufactured Home Works",
+  alternates: { canonical: "/videos" },
   description: `Short explainers from ${site.name} — how the build process works, the difference between a construction loan and your end loan, and what site work involves.`,
 };
 

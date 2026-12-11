@@ -8,7 +8,8 @@ import { pages } from "@/lib/page-config";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Get pre-approved",
+  title: "Get Pre-Approved for a Mobile or Modular Home",
+  alternates: { canonical: "/prequalify" },
   description: `Find out what you can borrow before you fall in love with a floor plan. ${site.name} comes back with a number, a rate range and the titling path — usually the same day.`,
 };
 
