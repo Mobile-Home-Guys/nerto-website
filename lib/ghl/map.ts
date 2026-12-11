@@ -119,7 +119,7 @@ function noteBody(lead: SiteLead, values: FieldValues): string {
 
 /** Tags: one that says it came off the website, one that says which form. */
 function tags(lead: SiteLead): string[] {
-  return ["website", `website-${lead.form}`];
+  return ["website", `website-${lead.form}`, ...(lead.tags ?? [])];
 }
 
 export function mapLead(lead: SiteLead): GhlContact {

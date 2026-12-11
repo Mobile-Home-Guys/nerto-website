@@ -83,6 +83,7 @@ export const CONTACT_FIELDS: GhlFieldDef[] = [
       { value: "walkthrough-request", label: "Walkthrough request" },
       { value: "chat-widget", label: "Chat widget" },
       { value: "home-customizer", label: "Home customizer" },
+      { value: "customizer-save", label: "Home customizer (saved build)" },
     ],
   },
   {
@@ -222,7 +223,7 @@ export const CONTACT_FIELDS: GhlFieldDef[] = [
     name: "Customizer Build",
     fieldKey: "customizer_build",
     dataType: "LARGE_TEXT",
-    note: "The finishes picked in the home customizer, room by room — one line each, \"Not picked yet\" where the buyer left it for the call.",
+    note: "The home customizer's build: lead tier and score, their answers, every finish picked room by room, and a link that reopens the build.",
   },
   {
     id: "chatTranscript",

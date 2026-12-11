@@ -1,33 +1,35 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { HomeCustomizer, type StagePhoto } from "@/components/home-customizer";
+import { HomeCustomizer } from "@/components/home-customizer";
 import { Container, Icon } from "@/components/ui";
-import { customizableListings, paletteFor } from "@/lib/customizer";
-import { getListing } from "@/lib/homes";
+import { customizerFor, customizerSlugs, materialsFor } from "@/lib/customizer";
+import { factoryLineFor } from "@/lib/customizer/factory";
+import { bareName } from "@/lib/customizer/journey";
+import { optionGroupsFor } from "@/lib/customizer/options";
 import { num } from "@/lib/format";
-import { photoFor } from "@/lib/photos";
+import { getListing } from "@/lib/homes";
 import { site } from "@/lib/site";
 
 /*
- * /listings/<slug>/customize — for every home whose manufacturer's décor
- * guide is in `lib/customizer`. Any other slug is a 404, which is why
- * `dynamicParams` is off.
+ * /listings/<slug>/customize — only for the homes with a spec in
+ * scripts/customizer/. Every other slug is a 404, which is why
+ * `dynamicParams` is off: the list is the generated regions file.
  */
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return customizableListings().map((l) => ({ slug: l.slug }));
+  return customizerSlugs()
+    .filter((slug) => getListing(slug))
+    .map((slug) => ({ slug }));
 }
 
-export async function generateMetadata(
-  props: PageProps<"/listings/[slug]/customize">,
-): Promise<Metadata> {
+export async function generateMetadata(props: PageProps<"/listings/[slug]/customize">): Promise<Metadata> {
   const { slug } = await props.params;
   const listing = getListing(slug);
-  if (!listing || !paletteFor(listing)) return { title: "Home not found" };
-  const title = `Design your ${listing.name}`;
-  const description = `Pick the siding, cabinets, counters, floors and walls for the ${listing.name} — ${listing.beds} bed, ${listing.baths} bath, ${num(listing.sqft)} sq ft — from ${listing.builder}'s own décor guide, then send it to ${site.name} for a price.`;
+  if (!listing || !customizerFor(slug)) return { title: "Home not found" };
+  const title = `Design your ${bareName(listing.name)}`;
+  const description = `Pick the colors for the ${bareName(listing.name)} on its real photographs — ${listing.beds} bed, ${listing.baths} bath, ${num(listing.sqft)} sq ft — then send the build to ${site.name} for a quote.`;
   return {
     title,
     description,
@@ -39,43 +41,38 @@ export async function generateMetadata(
 export default async function CustomizePage(props: PageProps<"/listings/[slug]/customize">) {
   const { slug } = await props.params;
   const listing = getListing(slug);
-  const palette = listing && paletteFor(listing);
-  if (!listing || !palette) notFound();
+  const photos = customizerFor(slug);
+  if (!listing || !photos) notFound();
 
-  /* The home's own photographs, by room, so each step shows the room it is
-     about. A room the manufacturer did not photograph falls back to the
-     exterior, then to whatever photograph the home has. */
-  const photos: StagePhoto[] = listing.scenes
-    .map((scene) => ({ kind: scene.kind, caption: scene.caption, src: photoFor(`${listing.slug}/${scene.kind}`) }))
-    .filter((p): p is StagePhoto => !!p.src);
+  const groups = materialsFor(photos, factoryLineFor(listing), { multiSection: listing.sections !== undefined && listing.sections !== "single" });
+  const name = bareName(listing.name);
 
   return (
     <>
-      <Container className="pb-4 pt-6 lg:pb-6">
+      {/* On a phone the designer covers the screen and says its own name; this band only shows on a wide screen. */}
+      <h1 className="sr-only lg:hidden">Design your {name}</h1>
+      <Container className="hidden pb-6 pt-6 lg:block">
         <Link
           href={`/listings/${listing.slug}`}
-          className="inline-flex items-center gap-1.5 text-[0.9rem] font-medium text-muted transition-colors hover:text-ink"
+          className="inline-flex items-center gap-1.5 font-sans text-[0.9375rem] font-bold text-muted transition-colors hover:text-ink"
         >
           <Icon.Arrow className="size-4 rotate-180" />
-          Back to the {listing.name}
+          Back to the {name}
         </Link>
-        <h1 className="mt-3 font-display text-[2rem] leading-tight tracking-tight text-ink sm:text-[2.4rem]">
-          Design your {listing.name}
-        </h1>
-        <p className="mt-2 max-w-2xl leading-relaxed text-muted">
-          Pick your finishes room by room from {listing.builder}&rsquo;s own décor guide. When you&rsquo;re done, send it
-          to us and we&rsquo;ll call you with a price on the home as you designed it.
+        <h2 className="mt-3 font-display text-[2rem] leading-tight text-ink">Design your {name}</h2>
+        <p className="mt-2 max-w-2xl font-sans text-[1rem] leading-relaxed text-muted">
+          Pick your colors on real photos of this home. When you&rsquo;re done, {site.name} calls you with a price.
         </p>
       </Container>
 
-      <Container className="pb-16">
+      <Container className="pb-12 lg:pb-16">
         <HomeCustomizer
           slug={listing.slug}
-          name={listing.name}
-          builder={listing.builder ?? ""}
-          palette={palette}
+          name={name}
           photos={photos}
-          planImage={listing.planImage}
+          groups={groups}
+          options={optionGroupsFor(listing)}
+          basePrice={listing.price}
         />
       </Container>
     </>
