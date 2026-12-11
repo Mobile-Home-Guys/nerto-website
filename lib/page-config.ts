@@ -120,7 +120,8 @@ export type OptionalPage =
   | "buildAHome"
   | "address"
   | "events"
-  | "maineHousing";
+  | "maineHousing"
+  | "rentToOwn";
 
 /**
  * Standalone routes. A `false` here makes the route redirect to `/` and drops
@@ -163,6 +164,10 @@ export const pages: Record<OptionalPage, boolean> = {
   /* The MaineHousing ad landing page, linked from the header. Still noindex
      and out of the sitemap; `false` takes it out of the nav and redirects it. */
   maineHousing: true,
+  /* The honest answer to "rent to own homes in Maine": buildings yes, homes
+     no, and the real routes to owning one. Also where the old site's
+     /storage-sheds and /house-barns now land. */
+  rentToOwn: true,
 };
 
 /**

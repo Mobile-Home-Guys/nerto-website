@@ -19,7 +19,8 @@ import { site } from "@/lib/site";
 import { pages } from "@/lib/page-config";
 
 export const metadata: Metadata = {
-  title: "No land? Start here",
+  title: "No Land? Buying a Mobile or Modular Home in Maine",
+  alternates: { canonical: "/start-here" },
   description:
     "How buying a manufactured home actually works when you do not own land: leasing a pad, buying a lot, land-home packages, what you pay beyond the home, and why the title matters more than the floor plan.",
 };

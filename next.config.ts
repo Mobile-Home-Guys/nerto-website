@@ -28,6 +28,24 @@ const nextConfig: NextConfig = {
       { source: "/projects/porch-double-section", destination: "/projects/netr-g-3157", permanent: true },
       // Model search is the listings band on the landing page, not a page.
       { source: "/model-search", destination: "/#listings", permanent: false },
+      /* The previous site's pages. Google still crawls them and gets a 404,
+         so each goes to the page that answers the same question now. */
+      { source: "/contact-us", destination: "/contact", permanent: true },
+      { source: "/our-story", destination: "/about", permanent: true },
+      { source: "/our-products", destination: "/listings", permanent: true },
+      { source: "/custom-modular-homes", destination: "/modular-homes", permanent: true },
+      { source: "/storage-sheds", destination: "/rent-to-own", permanent: true },
+      { source: "/house-barns", destination: "/rent-to-own", permanent: true },
+      /* The production deployment's own vercel.app address serves the whole
+         site and can be indexed as a copy of it. Send it to the real one.
+         Preview deployments have other hostnames and are untouched. */
+      {
+        /* Not /api: anything that calls the API at this address keeps working. */
+        source: "/:path((?!api/).*)",
+        has: [{ type: "host", value: "nerto-website.vercel.app" }],
+        destination: "https://www.newenglandrenttoown.com/:path*",
+        permanent: true,
+      },
     ];
   },
 };

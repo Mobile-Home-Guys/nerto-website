@@ -11,7 +11,8 @@ import { livePromotions } from "@/lib/promotions";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Current offers",
+  title: "Current Offers on New Homes",
+  alternates: { canonical: "/promotions" },
   description: `What ${site.name} has running right now, with the end date on it. Nothing stays on this page after it expires.`,
 };
 

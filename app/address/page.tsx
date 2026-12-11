@@ -11,7 +11,8 @@ import { site } from "@/lib/site";
 const where = `${site.address.city}, ${site.address.region}`;
 
 export const metadata: Metadata = {
-  title: "Find us",
+  title: "Directions & Hours: 65 River Road, Chelsea, ME",
+  alternates: { canonical: "/address" },
   description: `${site.name} is at ${site.address.street}, ${where} ${site.address.postalCode}. Opening hours, directions and what is standing on the lot when you get here.`,
 };
 

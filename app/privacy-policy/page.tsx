@@ -4,7 +4,8 @@ import { privacy, privacyUpdated } from "@/lib/legal";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Privacy policy",
+  title: "Privacy Policy",
+  alternates: { canonical: "/privacy-policy" },
   description: `What ${site.name} collects when you use this site, why, and what happens to it afterwards.`,
   robots: { index: true, follow: false },
 };

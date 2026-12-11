@@ -37,6 +37,7 @@ import {
 } from "@/lib/homes";
 import { photoFor } from "@/lib/photos";
 import { site } from "@/lib/site";
+import { breadcrumbJsonLd, homeTypeWords, jsonLdScript } from "@/lib/seo";
 
 export function generateStaticParams() {
   return listings.map((l) => ({ slug: l.slug }));
@@ -51,15 +52,23 @@ export async function generateMetadata(
 
   const build = listing.sections ? ` ${sectionLabels[listing.sections].toLowerCase()}` : "";
   const price = listing.price === undefined ? PRICE_ON_REQUEST : `from ${money(listing.price)}`;
+  /* "Manufactured" was written into every description, which was wrong for
+     the modular plans. The construction field says which it is. */
+  const kind = listing.construction === "modular" ? "modular" : "manufactured";
+  const maker = listing.builder ? ` by ${listing.builder}` : "";
   const description = [
-    `${listing.beds} bed, ${listing.baths} bath, ${num(listing.sqft)} sq ft${build} manufactured home — ${price}.`,
+    `${listing.beds} bed, ${listing.baths} bath, ${num(listing.sqft)} sq ft${build} ${kind} home${maker} — ${price}.`,
     listing.tagline,
+    `Order it through ${site.name} in ${site.address.city}, ${site.stateName}.`,
   ]
     .filter(Boolean)
     .join(" ");
 
+  /* The model code alone ("NETR G-3157") is what nobody searches. The bed
+     and bath count and the kind of home are. */
+  const bath = Number.isInteger(listing.baths) ? listing.baths : listing.baths.toFixed(1);
   return {
-    title: `${listing.name} — ${priceText(listing.price)}`,
+    title: `${listing.name}: ${listing.beds} Bed, ${bath} Bath ${homeTypeWords(listing)}`,
     description,
     alternates: { canonical: `/listings/${listing.slug}` },
     openGraph: {
@@ -129,6 +138,16 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLdScript(
+          breadcrumbJsonLd([
+            { href: "/", label: "Home" },
+            { href: "/listings", label: "Homes" },
+            { href: `/listings/${listing.slug}`, label: listing.name },
+          ]),
+        )}
       />
 
       <Container className="pb-16 pt-10 sm:pt-12">

@@ -36,7 +36,8 @@ const sentenceCase = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
 const CREWS = ["Set Crew", "Concrete Crew", "Earthwork Crew"] as const;
 
 export const metadata: Metadata = {
-  title: "About",
+  title: "About Us: Maine Home Dealer Since 2011",
+  alternates: { canonical: "/about" },
   description: [
     company.founded
       ? `${site.name} has been setting manufactured and modular homes since ${company.founded}.`

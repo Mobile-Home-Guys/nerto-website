@@ -9,7 +9,8 @@ import { site } from "@/lib/site";
 import { pages } from "@/lib/page-config";
 
 export const metadata: Metadata = {
-  title: "Book a walkthrough",
+  title: "Contact Us: Book a Walkthrough in Chelsea, ME",
+  alternates: { canonical: "/contact" },
   description:
     "Come down to the yard on River Road in Chelsea, Maine. No appointment needed, but booking gets you a home unskirted so you can get underneath it.",
 };

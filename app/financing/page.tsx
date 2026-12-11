@@ -19,7 +19,8 @@ import { money } from "@/lib/format";
 import { pages } from "@/lib/page-config";
 
 export const metadata: Metadata = {
-  title: "Financing",
+  title: "Mobile & Modular Home Financing in Maine",
+  alternates: { canonical: "/financing" },
   description:
     "Conventional, FHA, VA and cash — what each actually costs, and the order of operations that keeps a manufactured home purchase from going sideways.",
 };

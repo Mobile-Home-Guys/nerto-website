@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import { Landing } from "@/components/landing";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 /**
  * The home page is the landing composition and nothing else. Which bands it

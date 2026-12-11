@@ -4,7 +4,8 @@ import { terms, termsUpdated } from "@/lib/legal";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Terms and conditions",
+  title: "Terms and Conditions",
+  alternates: { canonical: "/terms" },
   description: `The terms you accept by using the ${site.name} website — what the listings are, what the prices cover, and what a payment estimate is not.`,
   robots: { index: true, follow: false },
 };
