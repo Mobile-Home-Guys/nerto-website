@@ -82,6 +82,7 @@ export const CONTACT_FIELDS: GhlFieldDef[] = [
       { value: "land-deals-map", label: "Land map pre-approval" },
       { value: "walkthrough-request", label: "Walkthrough request" },
       { value: "chat-widget", label: "Chat widget" },
+      { value: "home-customizer", label: "Home customizer" },
     ],
   },
   {
@@ -215,6 +216,13 @@ export const CONTACT_FIELDS: GhlFieldDef[] = [
     fieldKey: "website_notes",
     dataType: "LARGE_TEXT",
     note: "Whatever they typed into the free-text box. Also written to the contact as a Note, because a note is what a salesperson reads.",
+  },
+  {
+    id: "customizerBuild",
+    name: "Customizer Build",
+    fieldKey: "customizer_build",
+    dataType: "LARGE_TEXT",
+    note: "The finishes picked in the home customizer, room by room — one line each, \"Not picked yet\" where the buyer left it for the call.",
   },
   {
     id: "chatTranscript",

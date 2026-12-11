@@ -22,6 +22,7 @@ import {
   SpecRow,
 } from "@/components/ui";
 import { getCommunity } from "@/lib/communities";
+import { paletteFor } from "@/lib/customizer";
 import { feetInches, money, num, priceText, PRICE_ON_REQUEST } from "@/lib/format";
 import {
   getListing,
@@ -99,6 +100,7 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
   /* The public share link, never the dashboard URL a tour may be filed as. */
   const tourShare = listing.tourUrl ? tourShareUrl(listing.tourUrl) : undefined;
   const community = listing.communitySlug ? getCommunity(listing.communitySlug) : undefined;
+  const customizable = !!paletteFor(listing);
   const related = relatedListings(listing);
   const perSqFt = listing.price === undefined ? undefined : listing.price / listing.sqft;
 
@@ -491,7 +493,20 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
                 </dl>
 
                 <div className="mt-6 flex flex-col gap-2.5">
-                  <ButtonLink href="#book" className="w-full !py-3.5">
+                  {/* Homes whose manufacturer's décor guide is in lib/customizer
+                      lead with designing it: a buyer who picks every finish has
+                      told the call what to talk about. */}
+                  {customizable && (
+                    <ButtonLink href={`/listings/${listing.slug}/customize`} className="w-full !py-3.5">
+                      Design this home
+                      <Icon.Arrow className="size-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
+                    </ButtonLink>
+                  )}
+                  <ButtonLink
+                    href="#book"
+                    variant={customizable ? "outline" : "primary"}
+                    className="w-full !py-3.5"
+                  >
                     Book a walkthrough
                     <Icon.Arrow className="size-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
                   </ButtonLink>

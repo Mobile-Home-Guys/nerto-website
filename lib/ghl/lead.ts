@@ -16,6 +16,7 @@ export const LEAD_FORMS = [
   "land-deals-map",
   "walkthrough-request",
   "chat-widget",
+  "home-customizer",
 ] as const;
 
 export type LeadForm = (typeof LEAD_FORMS)[number];
@@ -29,6 +30,7 @@ export const LEAD_FORM_LABEL: Record<LeadForm, string> = {
   "land-deals-map": "Land map pre-approval",
   "walkthrough-request": "Walkthrough request",
   "chat-widget": "Chat widget",
+  "home-customizer": "Home customizer",
 };
 
 /**
@@ -79,6 +81,8 @@ export type SiteLead = {
   walkthroughSlot?: string;
   callFirst?: boolean;
   notes?: string;
+  /** A home customizer build, one pick per line — `lib/customizer`. */
+  customizerBuild?: string;
   /** The chat conversation, already rendered turn by turn. */
   chatTranscript?: string;
   attribution?: Attribution;

@@ -99,6 +99,14 @@ lib/ghl/            The CRM. `fields.ts` is every contact custom field the
                     `chat-embed.ts` reads the `CHAT_WIDGET` variable: set it
                     to GHL's embed snippet and GHL's own chat widget loads
                     in place of this site's — one bubble, never two.
+lib/customizer/     The home customizer at /listings/<slug>/customize. One
+                    palette per manufacturer, keyed by `builder` — today
+                    Atlantic Homes' décor guide (`atlantic.ts`), so every
+                    Atlantic plan has one. Finishes and swatches are the
+                    guide's own, cropped from it into
+                    `public/customizer/swatches/`; no prices, none printed.
+                    A build goes to the CRM as the `home-customizer` form
+                    with the picks in the "Customizer Build" field.
 lib/attribution.ts  First-touch UTM parameters and referrer, kept in
                     sessionStorage and posted with every lead, because GHL's
                     own attribution only sees GHL's own forms.
