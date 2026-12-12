@@ -12,12 +12,12 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
       "regions": {
         "siding": {
           "mask": "/customizer/essentials-a24402/exterior-siding.png",
-          "ref": 0.749,
-          "asBuilt": "#BFBFC1"
+          "ref": 0.7446,
+          "asBuilt": "#BEBDC0"
         },
         "shutters": {
           "mask": "/customizer/essentials-a24402/exterior-shutters.png",
-          "ref": 0.3701,
+          "ref": 0.3705,
           "asBuilt": "#516465"
         }
       }
@@ -30,13 +30,13 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
       "regions": {
         "cabinets": {
           "mask": "/customizer/essentials-a24402/kitchen-cabinets.png",
-          "ref": 0.7725,
+          "ref": 0.7754,
           "asBuilt": "#CBC4C5"
         },
         "counters": {
           "mask": "/customizer/essentials-a24402/kitchen-counters.png",
-          "ref": 0.2872,
-          "asBuilt": "#4A484B"
+          "ref": 0.2881,
+          "asBuilt": "#4B494C"
         }
       }
     },
@@ -48,8 +48,8 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
       "regions": {
         "walls": {
           "mask": "/customizer/essentials-a24402/bath-walls.png",
-          "ref": 0.8116,
-          "asBuilt": "#D8CCC6"
+          "ref": 0.7723,
+          "asBuilt": "#CEC3BC"
         }
       }
     },
@@ -61,18 +61,18 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
       "regions": {
         "walls": {
           "mask": "/customizer/essentials-a24402/living-walls.png",
-          "ref": 0.3469,
-          "asBuilt": "#63554E"
+          "ref": 0.3602,
+          "asBuilt": "#665850"
         },
         "carpet": {
           "mask": "/customizer/essentials-a24402/living-carpet.png",
-          "ref": 0.6659,
-          "asBuilt": "#B4A6A3"
+          "ref": 0.6614,
+          "asBuilt": "#B3A5A1"
         },
         "flooring": {
           "mask": "/customizer/essentials-a24402/living-flooring.png",
-          "ref": 0.6037,
-          "asBuilt": "#A49790"
+          "ref": 0.5841,
+          "asBuilt": "#A09189"
         }
       }
     }
@@ -110,18 +110,18 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
       "regions": {
         "cabinets": {
           "mask": "/customizer/essentials-a26402/kitchen-cabinets.png",
-          "ref": 0.3325,
+          "ref": 0.33,
           "asBuilt": "#655040"
         },
         "counters": {
           "mask": "/customizer/essentials-a26402/kitchen-counters.png",
-          "ref": 0.7121,
-          "asBuilt": "#C2B3A0"
+          "ref": 0.7249,
+          "asBuilt": "#C5B6A2"
         },
         "flooring": {
           "mask": "/customizer/essentials-a26402/kitchen-flooring.png",
-          "ref": 0.6672,
-          "asBuilt": "#AEAAA1"
+          "ref": 0.6674,
+          "asBuilt": "#AFAAA1"
         }
       }
     },
@@ -133,8 +133,8 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
       "regions": {
         "shower": {
           "mask": "/customizer/essentials-a26402/bath-shower.png",
-          "ref": 0.4928,
-          "asBuilt": "#907965"
+          "ref": 0.4942,
+          "asBuilt": "#917966"
         }
       }
     },
@@ -146,13 +146,13 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
       "regions": {
         "walls": {
           "mask": "/customizer/essentials-a26402/living-walls.png",
-          "ref": 0.6899,
-          "asBuilt": "#C3AD8A"
+          "ref": 0.6887,
+          "asBuilt": "#C3AC88"
         },
         "carpet": {
           "mask": "/customizer/essentials-a26402/living-carpet.png",
-          "ref": 0.4299,
-          "asBuilt": "#826856"
+          "ref": 0.4878,
+          "asBuilt": "#8F7667"
         }
       }
     }
@@ -167,13 +167,13 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
       "regions": {
         "siding": {
           "mask": "/customizer/essentials-a46427/exterior-siding.png",
-          "ref": 0.6721,
-          "asBuilt": "#B8A89C"
+          "ref": 0.6398,
+          "asBuilt": "#B29F93"
         },
         "shutters": {
           "mask": "/customizer/essentials-a46427/exterior-shutters.png",
-          "ref": 0.2421,
-          "asBuilt": "#3E3C45"
+          "ref": 0.2465,
+          "asBuilt": "#403D46"
         }
       }
     },
@@ -185,18 +185,23 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
       "regions": {
         "cabinets": {
           "mask": "/customizer/essentials-a46427/kitchen-cabinets.png",
-          "ref": 0.4295,
-          "asBuilt": "#A25F35"
+          "ref": 0.4342,
+          "asBuilt": "#A46036"
         },
         "counters": {
           "mask": "/customizer/essentials-a46427/kitchen-counters.png",
-          "ref": 0.5078,
-          "asBuilt": "#877F7D"
+          "ref": 0.5026,
+          "asBuilt": "#867E7E"
         },
         "flooring": {
           "mask": "/customizer/essentials-a46427/kitchen-flooring.png",
           "ref": 0.6863,
           "asBuilt": "#B2AEAC"
+        },
+        "backsplash": {
+          "mask": "/customizer/essentials-a46427/kitchen-backsplash.png",
+          "ref": 0.4782,
+          "asBuilt": "#86766B"
         }
       }
     },
@@ -208,8 +213,8 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
       "regions": {
         "shower": {
           "mask": "/customizer/essentials-a46427/bath-shower.png",
-          "ref": 0.6297,
-          "asBuilt": "#AA9E95"
+          "ref": 0.6255,
+          "asBuilt": "#A99D94"
         },
         "walls": {
           "mask": "/customizer/essentials-a46427/bath-walls.png",
@@ -226,13 +231,13 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
       "regions": {
         "walls": {
           "mask": "/customizer/essentials-a46427/living-walls.png",
-          "ref": 0.6583,
-          "asBuilt": "#ADA6A3"
+          "ref": 0.6582,
+          "asBuilt": "#ADA6A2"
         },
         "carpet": {
           "mask": "/customizer/essentials-a46427/living-carpet.png",
-          "ref": 0.6396,
-          "asBuilt": "#A6A2A2"
+          "ref": 0.6489,
+          "asBuilt": "#A9A4A4"
         }
       }
     }
@@ -247,12 +252,12 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
       "regions": {
         "siding": {
           "mask": "/customizer/essentials-f25401/exterior-siding.png",
-          "ref": 0.4691,
-          "asBuilt": "#7B7773"
+          "ref": 0.4627,
+          "asBuilt": "#7A7572"
         },
         "shutters": {
           "mask": "/customizer/essentials-f25401/exterior-shutters.png",
-          "ref": 0.109,
+          "ref": 0.1089,
           "asBuilt": "#151D26"
         }
       }
@@ -265,18 +270,18 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
       "regions": {
         "cabinets": {
           "mask": "/customizer/essentials-f25401/kitchen-cabinets.png",
-          "ref": 0.658,
-          "asBuilt": "#CAA170"
+          "ref": 0.6533,
+          "asBuilt": "#CA9F6F"
         },
         "counters": {
           "mask": "/customizer/essentials-f25401/kitchen-counters.png",
-          "ref": 0.5527,
-          "asBuilt": "#968A82"
+          "ref": 0.5157,
+          "asBuilt": "#8A8179"
         },
         "flooring": {
           "mask": "/customizer/essentials-f25401/kitchen-flooring.png",
-          "ref": 0.4152,
-          "asBuilt": "#76675D"
+          "ref": 0.4149,
+          "asBuilt": "#76665D"
         }
       }
     },
@@ -288,8 +293,8 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
       "regions": {
         "walls": {
           "mask": "/customizer/essentials-f25401/bath-walls.png",
-          "ref": 0.7022,
-          "asBuilt": "#BDB1A3"
+          "ref": 0.7082,
+          "asBuilt": "#BFB3A5"
         }
       }
     },
@@ -301,13 +306,13 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
       "regions": {
         "walls": {
           "mask": "/customizer/essentials-f25401/living-walls.png",
-          "ref": 0.795,
-          "asBuilt": "#D4C9C1"
+          "ref": 0.775,
+          "asBuilt": "#CBC5BD"
         },
         "flooring": {
           "mask": "/customizer/essentials-f25401/living-flooring.png",
-          "ref": 0.4988,
-          "asBuilt": "#877E73"
+          "ref": 0.7134,
+          "asBuilt": "#BCB5AB"
         }
       }
     }

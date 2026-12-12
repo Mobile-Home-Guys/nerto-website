@@ -1314,9 +1314,9 @@ function PrimaryButton({
 }
 
 /**
- * The colours for one surface, all on screen at once: big samples with
- * their names, the one picked ringed and ticked. The first is the home as
- * photographed.
+ * The colours for one surface, all on screen at once: big material samples
+ * with their names, the plant's own tag (Standard, Upgrade) on the sample,
+ * the one picked ringed and ticked. The first is the home as photographed.
  */
 function Swatches({
   group,
@@ -1329,39 +1329,64 @@ function Swatches({
   onChoose: (id: string) => void;
   swatchOf: (g: MaterialGroup, f: Finish) => React.CSSProperties;
 }) {
+  /* A product line under each name only where it tells the samples apart (6×12 vs 3×12 tile). */
+  const products = new Set(group.finishes.filter((f) => f.id !== "as-built").map((f) => f.product));
+  const showProduct = products.size > 1;
   return (
-    <div role="radiogroup" aria-labelledby="cz-q" className="mt-5 grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-5 lg:grid-cols-5 xl:grid-cols-6">
+    <div role="radiogroup" aria-labelledby="cz-q" className="mt-5 grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 xl:grid-cols-5">
       {group.finishes.map((f) => {
         const on = f.id === current.id;
-        const label = f.id === "as-built" ? "Original" : f.label;
-        const sub = f.id === "as-built" ? (f.source === "factory" ? f.label : undefined) : f.price ? `+${money(f.price)}` : undefined;
+        const asBuilt = f.id === "as-built";
+        const label = asBuilt ? "Original" : f.label;
+        const pill = asBuilt ? "As pictured" : f.tag;
+        const sub = asBuilt
+          ? f.source === "factory"
+            ? f.label
+            : undefined
+          : f.price
+            ? `+${money(f.price)}`
+            : showProduct
+              ? f.product
+              : undefined;
         return (
           <button
             key={f.id}
             type="button"
             role="radio"
             aria-checked={on}
-            aria-label={[label, sub].filter(Boolean).join(", ")}
+            aria-label={[label, pill, sub].filter(Boolean).join(", ")}
             onClick={() => onChoose(f.id)}
-            className="group flex min-w-0 flex-col text-left"
+            className={cx(
+              "group relative flex min-w-0 flex-col rounded-xl border p-1.5 text-left transition-[border-color,box-shadow,background-color]",
+              on
+                ? "border-ember bg-ember/[0.06] shadow-[0_0_0_1px_var(--ember)]"
+                : "border-line hover:border-line-strong hover:shadow-[0_2px_10px_rgba(0,0,0,0.08)]",
+            )}
           >
             <span
-              className={cx(
-                "relative block aspect-square w-full rounded-lg border transition-shadow",
-                on
-                  ? "border-transparent shadow-[0_0_0_3px_var(--paper),0_0_0_6px_var(--ink)]"
-                  : "border-black/15 group-hover:shadow-[0_0_0_3px_var(--paper),0_0_0_5px_var(--line-strong)] dark:border-white/25",
-              )}
+              className="relative block aspect-[4/3] w-full overflow-hidden rounded-lg"
               style={swatchOf(group, f)}
             >
+              {/* A soft sheen and edge, so flat colours read as a material, not a paint chip. */}
+              <span
+                aria-hidden
+                className="absolute inset-0 rounded-lg bg-gradient-to-br from-white/20 via-transparent to-black/15 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]"
+              />
+              {pill && (
+                <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/60 px-2 py-0.5 font-sans text-[0.6875rem] font-semibold leading-tight text-white backdrop-blur-sm">
+                  {pill}
+                </span>
+              )}
               {on && (
-                <span className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-ink text-paper shadow-md">
+                <span className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-ember text-on-ember shadow-md">
                   <Icon.Check className="size-3.5" />
                 </span>
               )}
             </span>
-            <span className={cx("mt-2 block font-sans text-[0.875rem] leading-tight text-ink", on && "font-bold")}>{label}</span>
-            {sub && <span className="mt-0.5 block font-sans text-[0.75rem] leading-tight text-muted">{sub}</span>}
+            <span className={cx("mt-1.5 block px-0.5 font-sans text-[0.875rem] leading-tight text-ink", on ? "font-bold" : "font-medium")}>
+              {label}
+            </span>
+            {sub && <span className="mt-0.5 block px-0.5 pb-0.5 font-sans text-[0.75rem] leading-tight text-muted">{sub}</span>}
           </button>
         );
       })}
@@ -1808,7 +1833,7 @@ function Thanks({
         <section className="w-full rounded-lg border border-line bg-surface p-4">
           <h3 className="font-sans text-[1rem] font-bold text-ink">Get pre-qualified while you wait</h3>
           <p className="mt-1 font-sans text-[0.9375rem] text-muted">
-            It takes a few minutes, and we'll have your range when they call about the {name}.
+            It takes a few minutes, and we&apos;ll have your range when they call about the {name}.
           </p>
           <Link href="/prequalify" className={cx(buttonStyles.outline, "mt-3 h-12 px-5 text-[1rem]")}>
             Start a pre-qualification
