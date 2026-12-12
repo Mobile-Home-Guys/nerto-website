@@ -23,6 +23,10 @@ export const metadata: Metadata = {
 
 /** What each form asked for, so the page answers the request that was made. */
 const COPY: Record<string, { title: string; body: string }> = {
+  "home-customizer": {
+    title: "Your build is with us.",
+    body: "A real person will call you to go over it and price the home as you designed it.",
+  },
   "walkthrough-request": {
     title: "That's booked on our side.",
     body: "A real person will be in touch to confirm the time. No pressure, no obligation.",
