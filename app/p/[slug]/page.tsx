@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Landing } from "@/components/landing";
 import { customPageBySlug, publishedCustomPages } from "@/lib/custom-pages";
 import { listings } from "@/lib/homes";
+import { site } from "@/lib/site";
 
 /**
  * A custom page is the landing page with the listings band narrowed to one
@@ -27,6 +28,8 @@ export async function generateMetadata(props: PageProps<"/p/[slug]">): Promise<M
       title: page.title,
       description: page.description ?? page.subheadline,
       url: `/p/${page.slug}`,
+      // Replaces the layout's openGraph, so the site card is named here.
+      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: `${site.name} — mobile and modular homes in ${site.address.city}, ${site.stateName}` }],
     },
   };
 }

@@ -93,7 +93,9 @@ export const metadata: Metadata = {
     type: "website",
     siteName: site.name,
     title: `${site.name} — ${site.tagline}`,
-    description: site.description,
+    /* The text under a shared link's card. The business no longer offers
+       rent-to-own, so the preview leaves out the legal name that says it. */
+    description: `${site.name} sells mobile and modular homes from ${site.address.street} in ${site.address.city}, ${site.stateName}, with financing, delivery and setup handled for you.`,
     url: site.url,
     locale: "en_US",
   },
