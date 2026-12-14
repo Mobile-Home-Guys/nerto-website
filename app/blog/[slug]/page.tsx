@@ -5,6 +5,7 @@ import { Reveal } from "@/components/reveal";
 import { ButtonLink, Container, Icon } from "@/components/ui";
 import { postBySlug, publishedPosts } from "@/lib/blog";
 import { pages } from "@/lib/page-config";
+import { site } from "@/lib/site";
 
 const postDate = new Intl.DateTimeFormat("en-US", {
   month: "long",
@@ -34,6 +35,8 @@ export async function generateMetadata(
       description: post.excerpt,
       url: `/blog/${post.slug}`,
       publishedTime: post.publishedOn,
+      // Replaces the layout's openGraph, so the site card is named here.
+      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: `${site.name} — mobile and modular homes in ${site.address.city}, ${site.stateName}` }],
     },
   };
 }

@@ -67,6 +67,15 @@ export async function generateMetadata(
   /* The model code alone ("NETR G-3157") is what nobody searches. The bed
      and bath count and the kind of home are. */
   const bath = Number.isInteger(listing.baths) ? listing.baths : listing.baths.toFixed(1);
+  /* A shared listing link shows this home's own picture. This openGraph
+     object replaces the layout's, so with no picture it names the site-wide
+     card from app/opengraph-image.jpg itself. */
+  const sharePhoto =
+    photoFor(`${listing.slug}/exterior`) ??
+    photoFor(`${listing.slug}/${listing.scenes[0]?.kind ?? "exterior"}`);
+  const shareImage = sharePhoto
+    ? { url: sharePhoto, alt: `${listing.name} · ${site.short}` }
+    : { url: "/opengraph-image.jpg", width: 1200, height: 630, alt: `${site.name} — mobile and modular homes in ${site.address.city}, ${site.stateName}` };
   return {
     title: `${listing.name}: ${listing.beds} Bed, ${bath} Bath ${homeTypeWords(listing)}`,
     description,
@@ -76,7 +85,9 @@ export async function generateMetadata(
       description,
       url: `/listings/${listing.slug}`,
       type: "article",
+      images: [shareImage],
     },
+    twitter: { card: "summary_large_image", images: [shareImage] },
   };
 }
 
