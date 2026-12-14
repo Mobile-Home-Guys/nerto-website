@@ -2,6 +2,50 @@
 import type { CustomizerPhotos } from "./types";
 
 export const customizerRegions: Record<string, CustomizerPhotos> = {
+  "essentials-1676h32197": {
+    "exterior": {
+      "src": "/photos/homes/essentials-1676h32197/exterior.webp",
+      "caption": "Front",
+      "width": 1600,
+      "height": 1200,
+      "cladding": "vinyl",
+      "regions": {
+        "shutters": {
+          "mask": "/customizer/essentials-1676h32197/exterior-shutters.png",
+          "ref": 0.2204,
+          "asBuilt": "#2C3760"
+        },
+        "siding": {
+          "mask": "/customizer/essentials-1676h32197/exterior-siding.png",
+          "ref": 0.7073,
+          "asBuilt": "#B0B5BB"
+        }
+      }
+    },
+    "kitchen": {
+      "src": "/photos/homes/essentials-1676h32197/kitchen.webp",
+      "caption": "Kitchen",
+      "width": 1600,
+      "height": 1200,
+      "regions": {
+        "cabinets": {
+          "mask": "/customizer/essentials-1676h32197/kitchen-cabinets.png",
+          "ref": 0.6807,
+          "asBuilt": "#B3ADA3"
+        },
+        "counters": {
+          "mask": "/customizer/essentials-1676h32197/kitchen-counters.png",
+          "ref": 0.7476,
+          "asBuilt": "#C3BEB5"
+        },
+        "flooring": {
+          "mask": "/customizer/essentials-1676h32197/kitchen-flooring.png",
+          "ref": 0.8406,
+          "asBuilt": "#DBD5CD"
+        }
+      }
+    }
+  },
   "essentials-a24402": {
     "exterior": {
       "src": "/photos/homes/essentials-a24402/exterior.webp",

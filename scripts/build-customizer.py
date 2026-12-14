@@ -162,7 +162,13 @@ def seg_mask(path, rule, h=None, s=None, L=None, guide=None):
     # A colour rule on a cut region drops what stands in front of it and looks
     # nothing like it — black chair spindles across a sage island.
     if L is not None and any(k in rule for k in COLOUR_KEYS):
-        m8 &= colour_rule(h, s, L, rule).astype(np.uint8)
+        looks = colour_rule(h, s, L, rule)
+        # `"colourWithin": [polygons]` keeps the rule to where something stands in
+        # front (white porch rails across siding), so the rest of the cut is not
+        # speckled wherever the material falls into shadow.
+        if rule.get("colourWithin"):
+            looks |= ~polys(L.shape, rule["colourWithin"])
+        m8 &= looks.astype(np.uint8)
     max_hole = int(rule.get("maxHole", max(40, m8.sum() * 0.002)))
     n, lab, stats, _ = cv2.connectedComponentsWithStats(1 - m8, connectivity=4)
     for i in range(1, n):
@@ -318,6 +324,13 @@ def main():
         existing = json.loads(txt[start:txt.rindex(";")])
     for p in paths:
         slug, res = build(p, preview)
+        # `"hold": "why"` cuts the masks but keeps the home off the site: the
+        # plant's finishes are not in yet, and the designer offers only those.
+        hold = json.loads(p.read_text()).get("hold")
+        if hold:
+            existing.pop(slug, None)
+            print(f"  {slug}: masks cut, held off the site ({hold})")
+            continue
         existing[slug] = res
         for other in json.loads(p.read_text()).get("also", []):
             existing[other] = res
