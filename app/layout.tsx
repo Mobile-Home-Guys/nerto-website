@@ -104,6 +104,10 @@ export const metadata: Metadata = {
       "fgHC_z6HiJsFylEv4EQ37SmIKbT2Aeur8BgZw-ChYlY",
       "GuPl1TcniYgO3DkhAsecV0wAclj0Vi1WF9YS7Hy_59k",
     ],
+    other: {
+      "business-profile-verification":
+        "UIk1_cZ2II5sr6Mte9yvVn-w26gLMa134DqLGbK-CAs",
+    },
   },
 };
 
