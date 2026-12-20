@@ -51,3 +51,5 @@ next-env.d.ts
 
 # Photographs downloaded from the platform feed by `scripts/sync-listings.mjs`.
 /public/photos/feed/
+.segment-debug/
+.customizer-preview.jpg

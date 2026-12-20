@@ -210,6 +210,21 @@ const stroke = {
 };
 
 export const Icon = {
+  Roller: ({ className }: IconProps) => (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden {...stroke}>
+      <rect x="3" y="3" width="15" height="6" rx="1.5" />
+      <path d="M18 6h2.5v5.5H11V15" />
+      <rect x="9.5" y="15" width="3" height="6" rx="1" />
+    </svg>
+  ),
+  Share: ({ className }: IconProps) => (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden {...stroke}>
+      <circle cx="18" cy="5.5" r="2.5" />
+      <circle cx="6" cy="12" r="2.5" />
+      <circle cx="18" cy="18.5" r="2.5" />
+      <path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1" />
+    </svg>
+  ),
   House: ({ className }: IconProps) => (
     <svg viewBox="0 0 24 24" className={className} aria-hidden {...stroke}>
       <path d="M3 10.5 12 3l9 7.5" />

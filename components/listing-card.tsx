@@ -3,6 +3,8 @@ import { ViewTransition } from "react";
 import { Scene } from "./artwork/scene";
 import { SaveButton } from "./saved-homes";
 import { Badge, cx, Icon } from "./ui";
+import { designableRooms } from "@/lib/customizer/designable.generated";
+import { bareName } from "@/lib/customizer/journey";
 import { money, num, priceText } from "@/lib/format";
 import { getCommunity } from "@/lib/communities";
 import { photoFor } from "@/lib/photos";
@@ -204,7 +206,9 @@ export function ListingCard({
 
         <SpecStrip listing={listing} className="mb-5 mt-5" />
 
-        <div className="mt-auto flex items-center justify-between gap-4 border-t border-line pt-4">
+        <DesignButton listing={listing} className="mb-4 mt-auto" />
+
+        <div className={cx("flex items-center justify-between gap-4 border-t border-line pt-4", !designableRooms[listing.slug] && "mt-auto")}>
           <span className="flex items-center gap-1.5 text-[0.8rem] text-muted">
             <Icon.Pin className="size-3.5" />
             {placementLine(listing, community)}
@@ -225,6 +229,33 @@ export function ListingCard({
         <span className="sr-only">View {listing.name}</span>
       </Link>
     </article>
+  );
+}
+
+/**
+ * The big "Design your …" button on a card, for a home with a designer. It
+ * sits above the card's whole-card link (z-20), so a tap on it opens the
+ * designer rather than the listing.
+ */
+export function DesignButton({ listing, className }: { listing: Listing; className?: string }) {
+  const rooms = designableRooms[listing.slug];
+  if (!rooms) return null;
+  return (
+    <Link
+      href={`/listings/${listing.slug}/customize`}
+      className={cx(
+        "btn relative z-20 flex w-full items-center justify-center gap-2.5 rounded-button bg-[var(--btn-bg)] [background-image:var(--btn-gradient)] px-5 py-3.5 text-base font-semibold text-[var(--btn-fg)] transition-colors duration-300 hover:bg-[var(--btn-hover-bg)] hover:[background-image:var(--btn-gradient-hover)]",
+        className,
+      )}
+    >
+      <Icon.Roller className="size-6 shrink-0" />
+      <span className="flex flex-col items-start text-left leading-tight">
+        <span>Design your {bareName(listing.name)}</span>
+        <span className="mt-0.5 font-sans text-[0.8rem] font-medium normal-case tracking-normal opacity-85">
+          {rooms > 1 ? `Pick colors in ${rooms} rooms` : "Pick your colors and options"}
+        </span>
+      </span>
+    </Link>
   );
 }
 

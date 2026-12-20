@@ -99,6 +99,9 @@ lib/ghl/            The CRM. `fields.ts` is every contact custom field the
                     `chat-embed.ts` reads the `CHAT_WIDGET` variable: set it
                     to GHL's embed snippet and GHL's own chat widget loads
                     in place of this site's — one bubble, never two.
+lib/customizer/     The home designer at /listings/<slug>/customize, ported
+                    from the Westgate and Tulsa sites — see "Home designer"
+                    below.
 lib/attribution.ts  First-touch UTM parameters and referrer, kept in
                     sessionStorage and posted with every lead, because GHL's
                     own attribution only sees GHL's own forms.
@@ -185,3 +188,25 @@ scores how much is still verbatim; the `voice` skill does the rewrite, which
 keeps a locked list of facts intact.
 
 Run `npm run lint` and `npm run build` before reporting a change done.
+
+## Home designer
+
+`/listings/<slug>/customize` is the home designer, ported from the Westgate
+and Tulsa Home Center sites: the buyer recolours the home's own photographs,
+answers three quick questions and sends the build to GoHighLevel as a scored
+lead through `lib/ghl/submit.ts` (form `home-customizer`; "Save my build" is
+`customizer-save`). The build lands in the "Customizer Build" field and the
+contact note, with tier, home and answer tags.
+
+What an Atlantic home offers comes from Atlantic's Décor Guide (Feb 2025,
+from NERTO), entered in `lib/customizer/factory.ts` and applied to every
+Atlantic plan by `builder`. Swatches are cropped from the guide into
+`public/customizer/swatches/atlantic/`. The guide prints no prices.
+
+Adding a home: write `scripts/customizer/<slug>.json` (segmentation prompts
+per surface: boxes, points on and off, `minus` for what stands in front,
+`exclude` polygons; `include` + `"refine": false` for a surface traced by
+hand), run `python3 scripts/segment-customizer.py <slug> --debug`
+(EfficientSAM, fetched into `.cache/`; check `.segment-debug/`), then
+`python3 scripts/build-customizer.py`. A home appears in the designer, and
+gets its "Design your …" buttons, once it has a spec.
