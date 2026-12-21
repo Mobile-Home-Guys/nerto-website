@@ -14,8 +14,8 @@ export const site = {
   description:
     "NERTO Homes — New England Rent To Own, LLC — sells mobile and modular homes from 65 River Road in Chelsea, Maine, with financing, delivery and setup handled for you. Serving Chelsea, Augusta, Portland and Central Maine.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.newenglandrenttoown.com",
-  phone: "(207) 620-2627",
-  phoneHref: "tel:+12076202627",
+  phone: "(207) 656-5348",
+  phoneHref: "tel:+12076565348",
   email: "jordan@newenglandrenttoown.com",
   address: {
     street: "65 River Road",
