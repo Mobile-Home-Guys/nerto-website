@@ -5,6 +5,7 @@ import { AREAS } from "@/lib/land/areas";
 import { LEAD_SOURCES, type LeadField, type LeadSource, type LeadState } from "@/lib/land/lead";
 import { parseAttribution } from "@/lib/attribution";
 import { submitLead } from "@/lib/ghl/submit";
+import { screenLead } from "@/lib/spam";
 import type { LeadForm } from "@/lib/ghl/lead";
 
 const digits = (s: string) => s.replace(/\D/g, "");
@@ -80,6 +81,16 @@ export async function requestPreApproval(
     };
   }
 
+  /* Vendor pitches, placeholder phones and scripted fills are kept but held
+     out of the AI and the pipeline — `lib/spam.ts`. */
+  const verdict = screenLead({
+    name: lead.name,
+    email: lead.email,
+    phone: lead.phone,
+    message: [lead.notes, lead.location].filter(Boolean).join("\n"),
+    elapsedMs: clean(formData.get("elapsedMs"), 20),
+  });
+
   const result = await submitLead({
     /* The two vocabularies agree: every `LeadSource` is also a `LeadForm`. */
     form: source as LeadForm,
@@ -92,6 +103,7 @@ export async function requestPreApproval(
       .map((s) => s.trim())
       .filter(Boolean),
     attribution: parseAttribution(formData.get("attribution")),
+    spamReasons: verdict.spam ? verdict.reasons : undefined,
   });
 
   if (!result.ok) {
@@ -101,6 +113,12 @@ export async function requestPreApproval(
         "Something broke on our end. Call or text us and we'll take it from there.",
       values: lead,
     };
+  }
+
+  /* Possible spam: the same thanks, but no thank-you page, so no ad
+     platform counts it as a conversion. */
+  if (verdict.spam) {
+    return { status: "ok", message: "Thanks — we'll be in touch shortly." };
   }
 
   /* Outside any try: `redirect` throws by design. The thank-you page is the

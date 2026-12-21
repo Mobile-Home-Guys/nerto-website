@@ -5,6 +5,7 @@ import { getListing, listings } from "@/lib/homes";
 import { site } from "@/lib/site";
 import { parseAttribution } from "@/lib/attribution";
 import { submitLead } from "@/lib/ghl/submit";
+import { screenLead } from "@/lib/spam";
 import { sendTourNotice } from "@/lib/tour-notice";
 import {
   TIME_SLOTS,
@@ -93,6 +94,13 @@ export async function requestWalkthrough(
 
   /* The select posts a slug. What the CRM wants is the home's name, its model
      code and a link straight back to the page they were reading. */
+  /* Vendor pitches, placeholder phones and scripted fills are kept but held
+     out of the AI and the pipeline — `lib/spam.ts`. */
+  const verdict = screenLead({
+    ...values,
+    elapsedMs: clean(formData.get("elapsedMs"), 20),
+  });
+
   const listing = listings.find((l) => l.slug === values.home);
   const homeName = listing
     ? [listing.name, listing.model].filter(Boolean).join(" · ")
@@ -119,6 +127,7 @@ export async function requestWalkthrough(
     callFirst,
     notes: values.message || undefined,
     attribution: parseAttribution(formData.get("attribution")),
+    spamReasons: verdict.spam ? verdict.reasons : undefined,
   });
 
   if (!result.ok) {
@@ -128,6 +137,12 @@ export async function requestWalkthrough(
       values,
       callFirst,
     };
+  }
+
+  /* Possible spam: the sender sees the same thanks, but there is no lot
+     appointment and no thank-you page, so no ad platform counts it. */
+  if (verdict.spam) {
+    return { status: "ok", message: "Thanks — we'll be in touch shortly." };
   }
 
   /* A walkthrough asked for is a lot appointment: the AI app moves the
@@ -181,6 +196,11 @@ export async function sendDesign(
       values,
     };
   }
+
+  const verdict = screenLead({
+    ...values,
+    elapsedMs: clean(formData.get("elapsedMs"), 20),
+  });
 
   const listing = getListing(clean(formData.get("home"), 80));
   const spec = listing && planSpec(listing);
@@ -245,6 +265,7 @@ export async function sendDesign(
       .filter(Boolean),
     notes,
     attribution: parseAttribution(formData.get("attribution")),
+    spamReasons: verdict.spam ? verdict.reasons : undefined,
   });
 
   if (!result.ok) {
@@ -253,6 +274,9 @@ export async function sendDesign(
       message: `Something broke on our end. Call us on ${site.phone} and we'll take it down by hand.`,
       values,
     };
+  }
+  if (verdict.spam) {
+    return { status: "ok", message: "Thanks — we'll be in touch shortly." };
   }
   redirect("/thank-you?form=home-design");
 }

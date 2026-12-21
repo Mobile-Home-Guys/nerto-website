@@ -92,6 +92,12 @@ export type SiteLead = {
    * one inbound.
    */
   retag?: boolean;
+  /**
+   * Why `lib/spam.ts` held this lead as possible spam. Set, and the lead
+   * still reaches the CRM with its note, but under its own source and tag and
+   * with no lead tag, opportunity or Meta event. Absent for a real lead.
+   */
+  spamReasons?: string[];
 };
 
 export type LeadResult = {
