@@ -6,6 +6,7 @@ import { Container, Eyebrow } from "@/components/ui";
 import { getListing } from "@/lib/homes";
 import { pages } from "@/lib/page-config";
 import { planSpec } from "@/lib/customiser/plan";
+import { scenesFor } from "@/lib/customiser/photo";
 
 /**
  * The home designer for one Pine Grove plan.
@@ -61,7 +62,7 @@ export default async function DesignPage(props: PageProps<"/listings/[slug]/desi
           {`${listing.dimensions} · ${listing.beds} bed · ${listing.baths} bath. Pick from Pine Grove’s own exterior and kitchen selections and see them on this plan. Standard and optional are marked apart; we confirm what each option adds.`}
         </p>
         <div className="mt-10">
-          <DesignStudio spec={spec} homeName={homeName} initialQuery={q.toString()} />
+          <DesignStudio spec={spec} homeName={homeName} initialQuery={q.toString()} photos={scenesFor(listing.slug)} />
         </div>
       </Container>
     </section>
