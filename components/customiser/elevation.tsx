@@ -72,7 +72,7 @@ export function Elevation({
   const widthFt = drawn?.width ?? spec.boxWidth;
   const wallW = (longSide ? lengthFt : widthFt) * 12;
   const sw = choices.sidewall;
-  const rise = (widthFt * 12) / 2 * (choices.pitch / 12);
+  const rise = ((widthFt * 12) / 2) * (choices.pitch / 12);
   /* Pine Grove lists its single sections by nominal width; the drawings that
      could be read put the floor about 8″ narrower. Unread, the listed width
      is drawn and labelled as nominal. */
@@ -86,7 +86,10 @@ export function Elevation({
   const roofSw = findSwatch(SHINGLES, choices.roof)!;
   const architectural = choices.roof !== "roof-3tab";
   const shutter = findSwatch([SHUTTERS], choices.shutters)!.hex;
-  const lineal = choices.lineals === "none" ? undefined : findSwatch([LINEALS], choices.lineals)!.hex;
+  const lineal =
+    choices.lineals === "none"
+      ? undefined
+      : findSwatch([LINEALS], choices.lineals)!.hex;
   const doorHex = findSwatch(DOOR_COLOURS, choices.doorColour)!.hex;
   const accent =
     choices.accent === "shakes"
@@ -112,7 +115,10 @@ export function Elevation({
 
   /* ---------- wall surface ---------- */
   const wallFill = `url(#${id("siding")})`;
-  const sidingLine = lightness(sidingSw.hex) > 0.5 ? shade(sidingSw.hex, -0.22) : shade(sidingSw.hex, -0.35);
+  const sidingLine =
+    lightness(sidingSw.hex) > 0.5
+      ? shade(sidingSw.hex, -0.22)
+      : shade(sidingSw.hex, -0.35);
   const sidingHi = shade(sidingSw.hex, 0.12);
 
   /* ---------- openings ---------- */
@@ -128,10 +134,16 @@ export function Elevation({
   }
   /* Pine Grove: shutters on the front-door side and the right gable end. */
   const shuttered = view === "front" || view === "right";
-  const occupied = openings.map((o) => ({ o, a: o.at * 12 - (lineal ? 5 : 1), b: o.at * 12 + o.w + (lineal ? 5 : 1) }));
+  const occupied = openings.map((o) => ({
+    o,
+    a: o.at * 12 - (lineal ? 5 : 1),
+    b: o.at * 12 + o.w + (lineal ? 5 : 1),
+  }));
   /* A shutter fits where it clears the wall's ends and every OTHER opening. */
   const fits = (a: number, b: number, own: Opening[]) =>
-    a >= 4 && b <= wallW - 4 && !occupied.some((r) => !own.includes(r.o) && a < r.b && b > r.a);
+    a >= 4 &&
+    b <= wallW - 4 &&
+    !occupied.some((r) => !own.includes(r.o) && a < r.b && b > r.a);
 
   const els: ReactNode[] = [];
 
@@ -146,7 +158,15 @@ export function Elevation({
       const R = [gx1 + off, gx1 + off + SHUTTER];
       if (fits(L[0], L[1], g) && fits(R[0], R[1], g)) {
         for (const [a] of [L, R]) {
-          els.push(<Shutter key={`sh-${gi}-${a}`} x={a} y={Y(yTop)} h={h} colour={shutter} />);
+          els.push(
+            <Shutter
+              key={`sh-${gi}-${a}`}
+              x={a}
+              y={Y(yTop)}
+              h={h}
+              colour={shutter}
+            />,
+          );
         }
       }
     }
@@ -177,10 +197,28 @@ export function Elevation({
       els.push(
         <g key={`d-${i}`}>
           {lineal && (
-            <rect x={x - 5} y={Y(FLOOR + HEAD + 5)} width={d.w + 10} height={HEAD + 5} fill={lineal} stroke={lineCol} strokeWidth={0.3} />
+            <rect
+              x={x - 5}
+              y={Y(FLOOR + HEAD + 5)}
+              width={d.w + 10}
+              height={HEAD + 5}
+              fill={lineal}
+              stroke={lineCol}
+              strokeWidth={0.3}
+            />
           )}
-          <rect x={x - 1.5} y={Y(FLOOR + HEAD + 1.5)} width={d.w + 3} height={HEAD + 1.5} fill="#f4f3ee" stroke={lineCol} strokeWidth={0.3} />
-          <g transform={`translate(${x} ${Y(FLOOR + HEAD)}) scale(${d.w / 36} 1)`}>
+          <rect
+            x={x - 1.5}
+            y={Y(FLOOR + HEAD + 1.5)}
+            width={d.w + 3}
+            height={HEAD + 1.5}
+            fill="#f4f3ee"
+            stroke={lineCol}
+            strokeWidth={0.3}
+          />
+          <g
+            transform={`translate(${x} ${Y(FLOOR + HEAD)}) scale(${d.w / 36} 1)`}
+          >
             <Door style={style} colour={colour} glassId={id("glass")} />
           </g>
           {/* Pine Grove: an exterior light at each entrance door. */}
@@ -197,11 +235,37 @@ export function Elevation({
     /* The roof plane, seen square-on: from the fascia up to the ridge. */
     roof = (
       <g>
-        <rect x={-EAVE} y={Y(ridgeY)} width={wallW + 2 * EAVE} height={ridgeY - eaveY - FASCIA} fill={`url(#${id("roof")})`} />
-        <rect x={-EAVE} y={Y(ridgeY + 1.5)} width={wallW + 2 * EAVE} height={2.5} fill={shade(roofSw.hex, -0.25)} />
-        <rect x={-EAVE} y={Y(eaveY + FASCIA)} width={wallW + 2 * EAVE} height={FASCIA} fill={trim} stroke={lineCol} strokeWidth={0.4} />
+        <rect
+          x={-EAVE}
+          y={Y(ridgeY)}
+          width={wallW + 2 * EAVE}
+          height={ridgeY - eaveY - FASCIA}
+          fill={`url(#${id("roof")})`}
+        />
+        <rect
+          x={-EAVE}
+          y={Y(ridgeY + 1.5)}
+          width={wallW + 2 * EAVE}
+          height={2.5}
+          fill={shade(roofSw.hex, -0.25)}
+        />
+        <rect
+          x={-EAVE}
+          y={Y(eaveY + FASCIA)}
+          width={wallW + 2 * EAVE}
+          height={FASCIA}
+          fill={trim}
+          stroke={lineCol}
+          strokeWidth={0.4}
+        />
         {/* soffit shadow on the wall under the eave */}
-        <rect x={0} y={Y(eaveY)} width={wallW} height={5} fill="rgba(0,0,0,0.16)" />
+        <rect
+          x={0}
+          y={Y(eaveY)}
+          width={wallW}
+          height={5}
+          fill="rgba(0,0,0,0.16)"
+        />
       </g>
     );
   } else {
@@ -233,7 +297,15 @@ export function Elevation({
         <path d={tri} fill={accent ? `url(#${id("accent")})` : wallFill} />
         {accent && (
           /* frieze board where the accent meets the lap siding */
-          <rect x={0} y={Y(eaveY + 3)} width={wallW} height={3} fill={trim} stroke={lineCol} strokeWidth={0.3} />
+          <rect
+            x={0}
+            y={Y(eaveY + 3)}
+            width={wallW}
+            height={3}
+            fill={trim}
+            stroke={lineCol}
+            strokeWidth={0.3}
+          />
         )}
         <path d={tri} fill="none" stroke={lineCol} strokeWidth={0.4} />
       </g>
@@ -245,10 +317,37 @@ export function Elevation({
   if (showDimensions) {
     const dy = Y(-14);
     dims.push(
-      <g key="len" fontSize={7} fill="#5b5e63" stroke="none" fontFamily="ui-monospace, monospace">
-        <line x1={0} x2={wallW} y1={dy} y2={dy} stroke="#5b5e63" strokeWidth={0.5} />
-        <line x1={0} x2={0} y1={dy - 4} y2={dy + 4} stroke="#5b5e63" strokeWidth={0.5} />
-        <line x1={wallW} x2={wallW} y1={dy - 4} y2={dy + 4} stroke="#5b5e63" strokeWidth={0.5} />
+      <g
+        key="len"
+        fontSize={7}
+        fill="#5b5e63"
+        stroke="none"
+        fontFamily="ui-monospace, monospace"
+      >
+        <line
+          x1={0}
+          x2={wallW}
+          y1={dy}
+          y2={dy}
+          stroke="#5b5e63"
+          strokeWidth={0.5}
+        />
+        <line
+          x1={0}
+          x2={0}
+          y1={dy - 4}
+          y2={dy + 4}
+          stroke="#5b5e63"
+          strokeWidth={0.5}
+        />
+        <line
+          x1={wallW}
+          x2={wallW}
+          y1={dy - 4}
+          y2={dy + 4}
+          stroke="#5b5e63"
+          strokeWidth={0.5}
+        />
         <text x={wallW / 2} y={dy - 2.5} textAnchor="middle">
           {ftIn(Math.round(wallW))}
           {nominalWidth ? " nominal" : ""}
@@ -257,11 +356,40 @@ export function Elevation({
     );
     const dx = -EAVE - 16;
     dims.push(
-      <g key="wall" fontSize={7} fill="#5b5e63" fontFamily="ui-monospace, monospace">
-        <line x1={dx} x2={dx} y1={Y(FLOOR)} y2={Y(eaveY)} stroke="#5b5e63" strokeWidth={0.5} />
-        <line x1={dx - 4} x2={dx + 4} y1={Y(FLOOR)} y2={Y(FLOOR)} stroke="#5b5e63" strokeWidth={0.5} />
-        <line x1={dx - 4} x2={dx + 4} y1={Y(eaveY)} y2={Y(eaveY)} stroke="#5b5e63" strokeWidth={0.5} />
-        <text transform={`translate(${dx - 3} ${Y(FLOOR + sw / 2)}) rotate(-90)`} textAnchor="middle">
+      <g
+        key="wall"
+        fontSize={7}
+        fill="#5b5e63"
+        fontFamily="ui-monospace, monospace"
+      >
+        <line
+          x1={dx}
+          x2={dx}
+          y1={Y(FLOOR)}
+          y2={Y(eaveY)}
+          stroke="#5b5e63"
+          strokeWidth={0.5}
+        />
+        <line
+          x1={dx - 4}
+          x2={dx + 4}
+          y1={Y(FLOOR)}
+          y2={Y(FLOOR)}
+          stroke="#5b5e63"
+          strokeWidth={0.5}
+        />
+        <line
+          x1={dx - 4}
+          x2={dx + 4}
+          y1={Y(eaveY)}
+          y2={Y(eaveY)}
+          stroke="#5b5e63"
+          strokeWidth={0.5}
+        />
+        <text
+          transform={`translate(${dx - 3} ${Y(FLOOR + sw / 2)}) rotate(-90)`}
+          textAnchor="middle"
+        >
           {ftIn(sw)} wall
         </text>
       </g>,
@@ -269,8 +397,17 @@ export function Elevation({
     if (!longSide) {
       const mid = wallW / 2;
       dims.push(
-        <g key="pitch" fontSize={8} fill="#2b2d31" fontFamily="ui-monospace, monospace">
-          <text x={mid * 0.42} y={Y(eaveY + rise * 0.42 + 16)} textAnchor="middle">
+        <g
+          key="pitch"
+          fontSize={8}
+          fill="#2b2d31"
+          fontFamily="ui-monospace, monospace"
+        >
+          <text
+            x={mid * 0.42}
+            y={Y(eaveY + rise * 0.42 + 16)}
+            textAnchor="middle"
+          >
             {choices.pitch}/12
           </text>
         </g>,
@@ -278,7 +415,11 @@ export function Elevation({
     }
   }
 
-  const accentLine = accent ? (lightness(accent.hex) > 0.5 ? shade(accent.hex, -0.25) : shade(accent.hex, -0.4)) : "";
+  const accentLine = accent
+    ? lightness(accent.hex) > 0.5
+      ? shade(accent.hex, -0.25)
+      : shade(accent.hex, -0.4)
+    : "";
 
   return (
     <svg
@@ -289,63 +430,203 @@ export function Elevation({
       shapeRendering="geometricPrecision"
     >
       <defs>
-        <pattern id={id("siding")} width={96} height={4} patternUnits="userSpaceOnUse" y={Y(FLOOR) % 4}>
+        <pattern
+          id={id("siding")}
+          width={96}
+          height={4}
+          patternUnits="userSpaceOnUse"
+          y={Y(FLOOR) % 4}
+        >
           <rect width={96} height={4} fill={sidingSw.hex} />
           {sidingProfile === "dutch-lap-4" ? (
             <>
               {/* Dutch lap: the cove at the top of each course */}
-              <rect y={0} width={96} height={1.3} fill={sidingHi} opacity={0.55} />
-              <rect y={1.3} width={96} height={0.35} fill={sidingLine} opacity={0.35} />
-              <rect y={3.55} width={96} height={0.45} fill={sidingLine} opacity={0.85} />
+              <rect
+                y={0}
+                width={96}
+                height={1.3}
+                fill={sidingHi}
+                opacity={0.55}
+              />
+              <rect
+                y={1.3}
+                width={96}
+                height={0.35}
+                fill={sidingLine}
+                opacity={0.35}
+              />
+              <rect
+                y={3.55}
+                width={96}
+                height={0.45}
+                fill={sidingLine}
+                opacity={0.85}
+              />
             </>
           ) : (
             <>
-              <rect y={0} width={96} height={2} fill={sidingHi} opacity={0.25} />
-              <rect y={3.5} width={96} height={0.5} fill={sidingLine} opacity={0.85} />
+              <rect
+                y={0}
+                width={96}
+                height={2}
+                fill={sidingHi}
+                opacity={0.25}
+              />
+              <rect
+                y={3.5}
+                width={96}
+                height={0.5}
+                fill={sidingLine}
+                opacity={0.85}
+              />
             </>
           )}
         </pattern>
         {accent && choices.accent === "shakes" && (
-          <pattern id={id("accent")} width={24} height={14} patternUnits="userSpaceOnUse">
+          <pattern
+            id={id("accent")}
+            width={24}
+            height={14}
+            patternUnits="userSpaceOnUse"
+          >
             <rect width={24} height={14} fill={accent.hex} />
             {[0, 7].map((yy, row) =>
               [0, 6.5, 13, 18.5].map((xx) => (
-                <rect key={`${row}-${xx}`} x={(xx + row * 3.5) % 24} y={yy + 6.3} width={0.5} height={0.7} fill={accentLine} />
+                <rect
+                  key={`${row}-${xx}`}
+                  x={(xx + row * 3.5) % 24}
+                  y={yy + 6.3}
+                  width={0.5}
+                  height={0.7}
+                  fill={accentLine}
+                />
               )),
             )}
-            <rect y={6.3} width={24} height={0.7} fill={accentLine} opacity={0.8} />
-            <rect y={13.3} width={24} height={0.7} fill={accentLine} opacity={0.8} />
+            <rect
+              y={6.3}
+              width={24}
+              height={0.7}
+              fill={accentLine}
+              opacity={0.8}
+            />
+            <rect
+              y={13.3}
+              width={24}
+              height={0.7}
+              fill={accentLine}
+              opacity={0.8}
+            />
             {[0, 7].map((yy, row) =>
               [3, 9.5, 15, 21].map((xx) => (
-                <rect key={`v-${row}-${xx}`} x={(xx + row * 3.25) % 24} y={yy} width={0.45} height={7} fill={accentLine} opacity={0.6} />
+                <rect
+                  key={`v-${row}-${xx}`}
+                  x={(xx + row * 3.25) % 24}
+                  y={yy}
+                  width={0.45}
+                  height={7}
+                  fill={accentLine}
+                  opacity={0.6}
+                />
               )),
             )}
           </pattern>
         )}
         {accent && choices.accent === "board-and-batten" && (
-          <pattern id={id("accent")} width={12} height={12} patternUnits="userSpaceOnUse">
+          <pattern
+            id={id("accent")}
+            width={12}
+            height={12}
+            patternUnits="userSpaceOnUse"
+          >
             <rect width={12} height={12} fill={accent.hex} />
             <rect x={0} width={1.6} height={12} fill={shade(accent.hex, 0.1)} />
-            <rect x={1.6} width={0.5} height={12} fill={accentLine} opacity={0.8} />
+            <rect
+              x={1.6}
+              width={0.5}
+              height={12}
+              fill={accentLine}
+              opacity={0.8}
+            />
           </pattern>
         )}
-        <pattern id={id("roof")} width={36} height={longSide ? 10 : 5} patternUnits="userSpaceOnUse">
+        <pattern
+          id={id("roof")}
+          width={36}
+          height={longSide ? 10 : 5}
+          patternUnits="userSpaceOnUse"
+        >
           <rect width={36} height={10} fill={roofSw.hex} />
           {architectural ? (
             <>
-              <rect x={2} y={0} width={9} height={5} fill={shade(roofSw.hex, -0.22)} />
-              <rect x={20} y={0} width={6} height={5} fill={shade(roofSw.hex, 0.14)} />
-              <rect x={11} y={5} width={8} height={5} fill={shade(roofSw.hex, 0.1)} />
-              <rect x={28} y={5} width={7} height={5} fill={shade(roofSw.hex, -0.18)} />
-              <rect y={4.6} width={36} height={0.6} fill={shade(roofSw.hex, -0.35)} />
-              <rect y={9.6} width={36} height={0.6} fill={shade(roofSw.hex, -0.35)} />
+              <rect
+                x={2}
+                y={0}
+                width={9}
+                height={5}
+                fill={shade(roofSw.hex, -0.22)}
+              />
+              <rect
+                x={20}
+                y={0}
+                width={6}
+                height={5}
+                fill={shade(roofSw.hex, 0.14)}
+              />
+              <rect
+                x={11}
+                y={5}
+                width={8}
+                height={5}
+                fill={shade(roofSw.hex, 0.1)}
+              />
+              <rect
+                x={28}
+                y={5}
+                width={7}
+                height={5}
+                fill={shade(roofSw.hex, -0.18)}
+              />
+              <rect
+                y={4.6}
+                width={36}
+                height={0.6}
+                fill={shade(roofSw.hex, -0.35)}
+              />
+              <rect
+                y={9.6}
+                width={36}
+                height={0.6}
+                fill={shade(roofSw.hex, -0.35)}
+              />
             </>
           ) : (
             <>
-              <rect y={4.5} width={36} height={0.6} fill={shade(roofSw.hex, -0.3)} />
-              <rect y={9.5} width={36} height={0.6} fill={shade(roofSw.hex, -0.3)} />
-              <rect x={12} y={0} width={0.5} height={5} fill={shade(roofSw.hex, -0.3)} />
-              <rect x={30} y={5} width={0.5} height={5} fill={shade(roofSw.hex, -0.3)} />
+              <rect
+                y={4.5}
+                width={36}
+                height={0.6}
+                fill={shade(roofSw.hex, -0.3)}
+              />
+              <rect
+                y={9.5}
+                width={36}
+                height={0.6}
+                fill={shade(roofSw.hex, -0.3)}
+              />
+              <rect
+                x={12}
+                y={0}
+                width={0.5}
+                height={5}
+                fill={shade(roofSw.hex, -0.3)}
+              />
+              <rect
+                x={30}
+                y={5}
+                width={0.5}
+                height={5}
+                fill={shade(roofSw.hex, -0.3)}
+              />
             </>
           )}
         </pattern>
@@ -365,9 +646,22 @@ export function Elevation({
       <rect x={x0} y={Y(0)} width={totalW} height={1} fill="#8a8f84" />
 
       {/* skirting — site work, drawn neutral */}
-      <rect x={2} y={Y(FLOOR)} width={wallW - 4} height={FLOOR} fill="#cfccc4" />
+      <rect
+        x={2}
+        y={Y(FLOOR)}
+        width={wallW - 4}
+        height={FLOOR}
+        fill="#cfccc4"
+      />
       {Array.from({ length: Math.floor(wallW / 16) }, (_, i) => (
-        <rect key={i} x={2 + i * 16} y={Y(FLOOR)} width={0.4} height={FLOOR} fill="#b3afa6" />
+        <rect
+          key={i}
+          x={2 + i * 16}
+          y={Y(FLOOR)}
+          width={0.4}
+          height={FLOOR}
+          fill="#b3afa6"
+        />
       ))}
 
       {roof}
@@ -375,17 +669,55 @@ export function Elevation({
       {/* walls */}
       <rect x={0} y={Y(eaveY)} width={wallW} height={sw} fill={wallFill} />
       {gable}
-      <rect x={0} y={Y(eaveY)} width={wallW} height={sw} fill={`url(#${id("sky")})`} />
-      {longSide && <rect x={0} y={Y(eaveY)} width={wallW} height={5} fill="rgba(0,0,0,0.16)" />}
+      <rect
+        x={0}
+        y={Y(eaveY)}
+        width={wallW}
+        height={sw}
+        fill={`url(#${id("sky")})`}
+      />
+      {longSide && (
+        <rect
+          x={0}
+          y={Y(eaveY)}
+          width={wallW}
+          height={5}
+          fill="rgba(0,0,0,0.16)"
+        />
+      )}
 
       {/* corner posts */}
-      <rect x={0} y={Y(eaveY)} width={4} height={sw} fill={trim} stroke={lineCol} strokeWidth={0.3} />
-      <rect x={wallW - 4} y={Y(eaveY)} width={4} height={sw} fill={trim} stroke={lineCol} strokeWidth={0.3} />
+      <rect
+        x={0}
+        y={Y(eaveY)}
+        width={4}
+        height={sw}
+        fill={trim}
+        stroke={lineCol}
+        strokeWidth={0.3}
+      />
+      <rect
+        x={wallW - 4}
+        y={Y(eaveY)}
+        width={4}
+        height={sw}
+        fill={trim}
+        stroke={lineCol}
+        strokeWidth={0.3}
+      />
 
       {els}
 
       {/* outline */}
-      <rect x={0} y={Y(eaveY)} width={wallW} height={sw} fill="none" stroke={lineCol} strokeWidth={0.4} />
+      <rect
+        x={0}
+        y={Y(eaveY)}
+        width={wallW}
+        height={sw}
+        fill="none"
+        stroke={lineCol}
+        strokeWidth={0.4}
+      />
 
       {dims}
     </svg>
@@ -418,35 +750,126 @@ function WindowUnit({
   void trim;
   return (
     <g data-unverified={unverified || undefined}>
-      {lineal && <rect x={x - 3} y={y - 3} width={w + 6} height={h + 6} fill={lineal} stroke="rgba(0,0,0,0.35)" strokeWidth={0.3} />}
-      <rect x={x} y={y} width={w} height={h} fill="#fbfbf8" stroke="rgba(0,0,0,0.4)" strokeWidth={0.35} />
+      {lineal && (
+        <rect
+          x={x - 3}
+          y={y - 3}
+          width={w + 6}
+          height={h + 6}
+          fill={lineal}
+          stroke="rgba(0,0,0,0.35)"
+          strokeWidth={0.3}
+        />
+      )}
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        fill="#fbfbf8"
+        stroke="rgba(0,0,0,0.4)"
+        strokeWidth={0.35}
+      />
       {single ? (
-        <rect x={x + f} y={y + f} width={w - 2 * f} height={h - 2 * f} fill={`url(#${glassId})`} />
+        <rect
+          x={x + f}
+          y={y + f}
+          width={w - 2 * f}
+          height={h - 2 * f}
+          fill={`url(#${glassId})`}
+        />
       ) : (
         <>
           {/* single-hung: fixed upper sash, operable lower sash */}
-          <rect x={x + f} y={y + f} width={w - 2 * f} height={h / 2 - f - 1} fill={`url(#${glassId})`} />
-          <rect x={x + f} y={y + h / 2 + 1} width={w - 2 * f} height={h / 2 - f - 1} fill={`url(#${glassId})`} />
-          <rect x={x + f - 0.4} y={y + h / 2 - 1} width={w - 2 * f + 0.8} height={2} fill="#f2f2ee" stroke="rgba(0,0,0,0.25)" strokeWidth={0.25} />
+          <rect
+            x={x + f}
+            y={y + f}
+            width={w - 2 * f}
+            height={h / 2 - f - 1}
+            fill={`url(#${glassId})`}
+          />
+          <rect
+            x={x + f}
+            y={y + h / 2 + 1}
+            width={w - 2 * f}
+            height={h / 2 - f - 1}
+            fill={`url(#${glassId})`}
+          />
+          <rect
+            x={x + f - 0.4}
+            y={y + h / 2 - 1}
+            width={w - 2 * f + 0.8}
+            height={2}
+            fill="#f2f2ee"
+            stroke="rgba(0,0,0,0.25)"
+            strokeWidth={0.25}
+          />
         </>
       )}
       {/* a reflection, so glass reads as glass */}
-      <path d={`M${x + f} ${y + f + h * 0.18} L${x + f + w * 0.28} ${y + f} L${x + f + w * 0.4} ${y + f} L${x + f} ${y + f + h * 0.28} Z`} fill="#ffffff" opacity={0.12} />
+      <path
+        d={`M${x + f} ${y + f + h * 0.18} L${x + f + w * 0.28} ${y + f} L${x + f + w * 0.4} ${y + f} L${x + f} ${y + f + h * 0.28} Z`}
+        fill="#ffffff"
+        opacity={0.12}
+      />
       {/* sill */}
-      <rect x={x - 1.5} y={y + h} width={w + 3} height={1.5} fill="#f0efe9" stroke="rgba(0,0,0,0.3)" strokeWidth={0.25} />
+      <rect
+        x={x - 1.5}
+        y={y + h}
+        width={w + 3}
+        height={1.5}
+        fill="#f0efe9"
+        stroke="rgba(0,0,0,0.3)"
+        strokeWidth={0.25}
+      />
     </g>
   );
 }
 
-function Shutter({ x, y, h, colour }: { x: number; y: number; h: number; colour: string }) {
-  const line = lightness(colour) > 0.5 ? shade(colour, -0.25) : shade(colour, 0.18);
+function Shutter({
+  x,
+  y,
+  h,
+  colour,
+}: {
+  x: number;
+  y: number;
+  h: number;
+  colour: string;
+}) {
+  const line =
+    lightness(colour) > 0.5 ? shade(colour, -0.25) : shade(colour, 0.18);
   const ph = (h - 7.5) / 2;
   return (
     <g>
-      <rect x={x} y={y} width={SHUTTER} height={h} fill={colour} stroke="rgba(0,0,0,0.45)" strokeWidth={0.35} />
+      <rect
+        x={x}
+        y={y}
+        width={SHUTTER}
+        height={h}
+        fill={colour}
+        stroke="rgba(0,0,0,0.45)"
+        strokeWidth={0.35}
+      />
       {/* raised panels */}
-      <rect x={x + 2.5} y={y + 2.5} width={SHUTTER - 5} height={ph} fill="none" stroke={line} strokeWidth={0.6} />
-      <rect x={x + 2.5} y={y + 5 + ph} width={SHUTTER - 5} height={ph} fill="none" stroke={line} strokeWidth={0.6} />
+      <rect
+        x={x + 2.5}
+        y={y + 2.5}
+        width={SHUTTER - 5}
+        height={ph}
+        fill="none"
+        stroke={line}
+        strokeWidth={0.6}
+      />
+      <rect
+        x={x + 2.5}
+        y={y + 5 + ph}
+        width={SHUTTER - 5}
+        height={ph}
+        fill="none"
+        stroke={line}
+        strokeWidth={0.6}
+      />
     </g>
   );
 }
@@ -455,7 +878,15 @@ function Lantern({ x, y }: { x: number; y: number }) {
   return (
     <g>
       <rect x={x - 2.5} y={y - 6} width={5} height={1.2} fill="#2a2a2a" />
-      <rect x={x - 2} y={y - 4.8} width={4} height={6.5} fill="#f3e7b6" stroke="#2a2a2a" strokeWidth={0.6} />
+      <rect
+        x={x - 2}
+        y={y - 4.8}
+        width={4}
+        height={6.5}
+        fill="#f3e7b6"
+        stroke="#2a2a2a"
+        strokeWidth={0.6}
+      />
       <rect x={x - 1.4} y={y + 1.7} width={2.8} height={1.6} fill="#2a2a2a" />
     </g>
   );
@@ -467,7 +898,15 @@ function Lantern({ x, y }: { x: number; y: number }) {
  * ------------------------------------------------------------------ */
 
 /** A door on its own, for the style picker. */
-export function DoorPreview({ style, colour, className }: { style: DoorStyle; colour: string; className?: string }) {
+export function DoorPreview({
+  style,
+  colour,
+  className,
+}: {
+  style: DoorStyle;
+  colour: string;
+  className?: string;
+}) {
   const gid = useId().replace(/:/g, "") + "-g";
   return (
     <svg viewBox="-2 -2 40 84" className={className} aria-hidden>
@@ -482,31 +921,114 @@ export function DoorPreview({ style, colour, className }: { style: DoorStyle; co
   );
 }
 
-function Door({ style, colour, glassId }: { style: DoorStyle; colour: string; glassId: string }) {
-  const line = lightness(colour) > 0.45 ? shade(colour, -0.22) : shade(colour, 0.2);
-  const P = (x: number, y: number, w: number, h: number, k?: string | number) => (
+function Door({
+  style,
+  colour,
+  glassId,
+}: {
+  style: DoorStyle;
+  colour: string;
+  glassId: string;
+}) {
+  const line =
+    lightness(colour) > 0.45 ? shade(colour, -0.22) : shade(colour, 0.2);
+  const P = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    k?: string | number,
+  ) => (
     <g key={k ?? `${x}-${y}`}>
-      <rect x={x} y={y} width={w} height={h} fill={shade(colour, lightness(colour) > 0.45 ? -0.04 : 0.05)} stroke={line} strokeWidth={0.5} />
-      <rect x={x + 1.4} y={y + 1.4} width={w - 2.8} height={h - 2.8} fill="none" stroke={line} strokeWidth={0.35} opacity={0.8} />
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        fill={shade(colour, lightness(colour) > 0.45 ? -0.04 : 0.05)}
+        stroke={line}
+        strokeWidth={0.5}
+      />
+      <rect
+        x={x + 1.4}
+        y={y + 1.4}
+        width={w - 2.8}
+        height={h - 2.8}
+        fill="none"
+        stroke={line}
+        strokeWidth={0.35}
+        opacity={0.8}
+      />
     </g>
   );
-  const G = (x: number, y: number, w: number, h: number, k?: string | number, frosted = false) => (
-    <rect key={k ?? `g${x}-${y}`} x={x} y={y} width={w} height={h} fill={frosted ? "#c9d1d6" : `url(#${glassId})`} stroke={line} strokeWidth={0.5} />
+  const G = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    k?: string | number,
+    frosted = false,
+  ) => (
+    <rect
+      key={k ?? `g${x}-${y}`}
+      x={x}
+      y={y}
+      width={w}
+      height={h}
+      fill={frosted ? "#c9d1d6" : `url(#${glassId})`}
+      stroke={line}
+      strokeWidth={0.5}
+    />
   );
-  const grid = (x: number, y: number, w: number, h: number, cols: number, rows: number) => {
+  const grid = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    cols: number,
+    rows: number,
+  ) => {
     const out: ReactNode[] = [G(x, y, w, h, "grid")];
-    for (let i = 1; i < cols; i++) out.push(<rect key={`c${i}`} x={x + (w / cols) * i - 0.5} y={y} width={1} height={h} fill={colour} />);
-    for (let j = 1; j < rows; j++) out.push(<rect key={`r${j}`} x={x} y={y + (h / rows) * j - 0.5} width={w} height={1} fill={colour} />);
+    for (let i = 1; i < cols; i++)
+      out.push(
+        <rect
+          key={`c${i}`}
+          x={x + (w / cols) * i - 0.5}
+          y={y}
+          width={1}
+          height={h}
+          fill={colour}
+        />,
+      );
+    for (let j = 1; j < rows; j++)
+      out.push(
+        <rect
+          key={`r${j}`}
+          x={x}
+          y={y + (h / rows) * j - 0.5}
+          width={w}
+          height={1}
+          fill={colour}
+        />,
+      );
     return out;
   };
-  const two = (y: number, h: number) => [P(4.5, y, 12, h, `l${y}`), P(19.5, y, 12, h, `r${y}`)];
+  const two = (y: number, h: number) => [
+    P(4.5, y, 12, h, `l${y}`),
+    P(19.5, y, 12, h, `r${y}`),
+  ];
   let body: ReactNode[] = [];
   switch (style) {
     case "6-panel":
       body = [...two(5, 13), ...two(22, 26), ...two(52, 23)];
       break;
     case "2-lite":
-      body = [G(5.5, 6, 10, 7, "a"), G(20.5, 6, 10, 7, "b"), ...two(22, 26), ...two(52, 23)];
+      body = [
+        G(5.5, 6, 10, 7, "a"),
+        G(20.5, 6, 10, 7, "b"),
+        ...two(22, 26),
+        ...two(52, 23),
+      ];
       break;
     case "9-lite":
       body = [...grid(5, 5, 26, 33, 3, 3), ...two(46, 29)];
@@ -519,31 +1041,94 @@ function Door({ style, colour, glassId }: { style: DoorStyle; colour: string; gl
       break;
     case "4-panel-sunburst":
       body = [
-        <path key="fan" d="M6 22 A12 12 0 0 1 30 22 Z" fill={`url(#${glassId})`} stroke={line} strokeWidth={0.5} />,
+        <path
+          key="fan"
+          d="M6 22 A12 12 0 0 1 30 22 Z"
+          fill={`url(#${glassId})`}
+          stroke={line}
+          strokeWidth={0.5}
+        />,
         ...[0.2, 0.4, 0.6, 0.8].map((t) => (
-          <line key={t} x1={18} y1={22} x2={18 - 12 * Math.cos(Math.PI * t)} y2={22 - 12 * Math.sin(Math.PI * t)} stroke={colour} strokeWidth={1} />
+          <line
+            key={t}
+            x1={18}
+            y1={22}
+            x2={18 - 12 * Math.cos(Math.PI * t)}
+            y2={22 - 12 * Math.sin(Math.PI * t)}
+            stroke={colour}
+            strokeWidth={1}
+          />
         )),
         ...two(28, 22),
         ...two(54, 21),
       ];
       break;
     case "4-lite-4-panel":
-      body = [...[0, 1, 2, 3].map((i) => G(5.5 + i * 6.5, 5, 5, 6, `q${i}`)), ...two(16, 28), ...two(50, 25)];
+      body = [
+        ...[0, 1, 2, 3].map((i) => G(5.5 + i * 6.5, 5, 5, 6, `q${i}`)),
+        ...two(16, 28),
+        ...two(50, 25),
+      ];
       break;
     case "prairie":
       body = [
         G(5, 5, 26, 52, "p"),
-        <rect key="pi" x={9} y={9} width={18} height={44} fill="none" stroke={colour} strokeWidth={1} />,
-        <line key="p1" x1={5} x2={31} y1={13} y2={13} stroke={colour} strokeWidth={1} />,
-        <line key="p2" x1={13} x2={13} y1={5} y2={57} stroke={colour} strokeWidth={1} />,
-        <line key="p3" x1={23} x2={23} y1={5} y2={57} stroke={colour} strokeWidth={1} />,
+        <rect
+          key="pi"
+          x={9}
+          y={9}
+          width={18}
+          height={44}
+          fill="none"
+          stroke={colour}
+          strokeWidth={1}
+        />,
+        <line
+          key="p1"
+          x1={5}
+          x2={31}
+          y1={13}
+          y2={13}
+          stroke={colour}
+          strokeWidth={1}
+        />,
+        <line
+          key="p2"
+          x1={13}
+          x2={13}
+          y1={5}
+          y2={57}
+          stroke={colour}
+          strokeWidth={1}
+        />,
+        <line
+          key="p3"
+          x1={23}
+          x2={23}
+          y1={5}
+          y2={57}
+          stroke={colour}
+          strokeWidth={1}
+        />,
         P(5, 62, 26, 13, "pb"),
       ];
       break;
     case "half-glass-round-top":
       body = [
-        <path key="rt" d="M7 36 L7 17 A11 11 0 0 1 29 17 L29 36 Z" fill="#c9d1d6" stroke={line} strokeWidth={0.5} />,
-        <path key="dec" d="M18 12 L22 22 L18 32 L14 22 Z" fill="none" stroke="#8c9399" strokeWidth={0.6} />,
+        <path
+          key="rt"
+          d="M7 36 L7 17 A11 11 0 0 1 29 17 L29 36 Z"
+          fill="#c9d1d6"
+          stroke={line}
+          strokeWidth={0.5}
+        />,
+        <path
+          key="dec"
+          d="M18 12 L22 22 L18 32 L14 22 Z"
+          fill="none"
+          stroke="#8c9399"
+          strokeWidth={0.6}
+        />,
         ...two(44, 31),
       ];
       break;
@@ -554,18 +1139,38 @@ function Door({ style, colour, glassId }: { style: DoorStyle; colour: string; gl
       body = [G(5, 5, 26, 52, "t", true), ...two(62, 13)];
       break;
     case "three-quarter-twin-lite":
-      body = [G(6, 5, 9, 50, "a", true), G(21, 5, 9, 50, "b", true), ...two(60, 15)];
+      body = [
+        G(6, 5, 9, 50, "a", true),
+        G(21, 5, 9, 50, "b", true),
+        ...two(60, 15),
+      ];
       break;
     case "cottage-half-lite":
       body = [
         G(5, 5, 26, 33, "c", true),
         P(5, 44, 26, 31, "cb"),
-        ...Array.from({ length: 8 }, (_, i) => <line key={`bd${i}`} x1={8 + i * 3} x2={8 + i * 3} y1={46} y2={73} stroke={line} strokeWidth={0.35} />),
+        ...Array.from({ length: 8 }, (_, i) => (
+          <line
+            key={`bd${i}`}
+            x1={8 + i * 3}
+            x2={8 + i * 3}
+            y1={46}
+            y2={73}
+            stroke={line}
+            strokeWidth={0.35}
+          />
+        )),
       ];
       break;
     case "8-panel-center-arch":
       body = [
-        <path key="ca" d="M12 52 L12 14 A6 6 0 0 1 24 14 L24 52 Z" fill="#c9d1d6" stroke={line} strokeWidth={0.5} />,
+        <path
+          key="ca"
+          d="M12 52 L12 14 A6 6 0 0 1 24 14 L24 52 Z"
+          fill="#c9d1d6"
+          stroke={line}
+          strokeWidth={0.5}
+        />,
         P(4, 5, 6, 30, "l1"),
         P(26, 5, 6, 30, "r1"),
         P(4, 38, 6, 14, "l2"),
@@ -576,26 +1181,67 @@ function Door({ style, colour, glassId }: { style: DoorStyle; colour: string; gl
     case "craftsman":
       body = [
         G(5, 5, 26, 14, "cr", true),
-        <rect key="sh" x={4} y={20} width={28} height={2.5} fill={shade(colour, -0.08)} stroke={line} strokeWidth={0.4} />,
+        <rect
+          key="sh"
+          x={4}
+          y={20}
+          width={28}
+          height={2.5}
+          fill={shade(colour, -0.08)}
+          stroke={line}
+          strokeWidth={0.4}
+        />,
         ...two(27, 48),
       ];
       break;
     case "arch-lite":
       body = [
-        <path key="al" d="M6 38 L6 18 A12 12 0 0 1 30 18 L30 38 Z" fill="#c9d1d6" stroke={line} strokeWidth={0.5} />,
+        <path
+          key="al"
+          d="M6 38 L6 18 A12 12 0 0 1 30 18 L30 38 Z"
+          fill="#c9d1d6"
+          stroke={line}
+          strokeWidth={0.5}
+        />,
         ...two(44, 31),
       ];
       break;
     case "oval":
-      body = [<ellipse key="ov" cx={18} cy={40} rx={11} ry={33} fill="#c9d1d6" stroke={line} strokeWidth={0.6} />];
+      body = [
+        <ellipse
+          key="ov"
+          cx={18}
+          cy={40}
+          rx={11}
+          ry={33}
+          fill="#c9d1d6"
+          stroke={line}
+          strokeWidth={0.6}
+        />,
+      ];
       break;
   }
   return (
     <g>
-      <rect x={0} y={0} width={36} height={80} fill={colour} stroke="rgba(0,0,0,0.5)" strokeWidth={0.4} />
+      <rect
+        x={0}
+        y={0}
+        width={36}
+        height={80}
+        fill={colour}
+        stroke="rgba(0,0,0,0.5)"
+        strokeWidth={0.4}
+      />
       {body}
       {/* Schlage knob, satin nickel as standard; the deadbolt is optional and not drawn */}
-      <circle cx={31.5} cy={42} r={1.4} fill="#b8b8b3" stroke="#6d6d6a" strokeWidth={0.3} />
+      <circle
+        cx={31.5}
+        cy={42}
+        r={1.4}
+        fill="#b8b8b3"
+        stroke="#6d6d6a"
+        strokeWidth={0.3}
+      />
     </g>
   );
 }

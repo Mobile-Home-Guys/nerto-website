@@ -23,17 +23,34 @@ const STEPS = 4096;
 const TO_SRGB = new Uint8ClampedArray(STEPS + 1);
 for (let i = 0; i <= STEPS; i++) {
   const c = i / STEPS;
-  TO_SRGB[i] = Math.round(255 * (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055));
+  TO_SRGB[i] = Math.round(
+    255 * (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055),
+  );
 }
-const srgb = (v: number) => TO_SRGB[v >= 1 ? STEPS : v <= 0 ? 0 : (v * STEPS) | 0];
+const srgb = (v: number) =>
+  TO_SRGB[v >= 1 ? STEPS : v <= 0 ? 0 : (v * STEPS) | 0];
 
 const hexLin = (hex: string): [number, number, number] => {
   const h = hex.replace("#", "");
-  return [0, 2, 4].map((i) => TO_LIN[parseInt(h.slice(i, i + 2), 16)]) as [number, number, number];
+  return [0, 2, 4].map((i) => TO_LIN[parseInt(h.slice(i, i + 2), 16)]) as [
+    number,
+    number,
+    number,
+  ];
 };
 
-type Region = { idx: Uint32Array; shade: Float32Array; cover: Float32Array; smooth?: Float32Array };
-type Prepared = { base: ImageData; width: number; height: number; regions: Map<number, Region> };
+type Region = {
+  idx: Uint32Array;
+  shade: Float32Array;
+  cover: Float32Array;
+  smooth?: Float32Array;
+};
+type Prepared = {
+  base: ImageData;
+  width: number;
+  height: number;
+  regions: Map<number, Region>;
+};
 
 /** One pass of a box blur of radius `r`, along x then y. */
 function boxBlur(src: Float32Array, w: number, h: number, r: number) {
@@ -43,18 +60,23 @@ function boxBlur(src: Float32Array, w: number, h: number, r: number) {
   for (let y = 0; y < h; y++) {
     const row = y * w;
     let acc = 0;
-    for (let x = -r; x <= r; x++) acc += src[row + Math.min(w - 1, Math.max(0, x))];
+    for (let x = -r; x <= r; x++)
+      acc += src[row + Math.min(w - 1, Math.max(0, x))];
     for (let x = 0; x < w; x++) {
       tmp[row + x] = acc / n;
-      acc += src[row + Math.min(w - 1, x + r + 1)] - src[row + Math.max(0, x - r)];
+      acc +=
+        src[row + Math.min(w - 1, x + r + 1)] - src[row + Math.max(0, x - r)];
     }
   }
   for (let x = 0; x < w; x++) {
     let acc = 0;
-    for (let y = -r; y <= r; y++) acc += tmp[Math.min(h - 1, Math.max(0, y)) * w + x];
+    for (let y = -r; y <= r; y++)
+      acc += tmp[Math.min(h - 1, Math.max(0, y)) * w + x];
     for (let y = 0; y < h; y++) {
       out[y * w + x] = acc / n;
-      acc += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x];
+      acc +=
+        tmp[Math.min(h - 1, y + r + 1) * w + x] -
+        tmp[Math.max(0, y - r) * w + x];
     }
   }
   return out;
@@ -79,7 +101,8 @@ function smoothShade(p: Prepared, r: Region) {
     den = boxBlur(den, w, h, 3);
   }
   r.smooth = new Float32Array(r.idx.length);
-  for (let j = 0; j < r.idx.length; j++) r.smooth[j] = num[r.idx[j]] / (den[r.idx[j]] || 1);
+  for (let j = 0; j < r.idx.length; j++)
+    r.smooth[j] = num[r.idx[j]] / (den[r.idx[j]] || 1);
   return r.smooth;
 }
 
@@ -102,7 +125,10 @@ function pixels(img: ImageBitmap, w: number, h: number) {
 }
 
 async function prepare(scene: PhotoScene): Promise<Prepared> {
-  const [photo, map] = await Promise.all([bitmap(scene.photo), bitmap(scene.map)]);
+  const [photo, map] = await Promise.all([
+    bitmap(scene.photo),
+    bitmap(scene.map),
+  ]);
   const { width: w, height: h } = scene;
   const base = pixels(photo, w, h);
   const ids = pixels(map, w, h).data;
@@ -173,7 +199,11 @@ export function PhotoRecolour({
   useEffect(() => {
     const c = canvas.current;
     if (!prepared || !c) return;
-    const out = new ImageData(new Uint8ClampedArray(prepared.base.data), scene.width, scene.height);
+    const out = new ImageData(
+      new Uint8ClampedArray(prepared.base.data),
+      scene.width,
+      scene.height,
+    );
     const d = out.data;
     const b = prepared.base.data;
     const [er, eg, eb] = scene.exposure;
