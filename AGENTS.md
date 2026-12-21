@@ -117,6 +117,15 @@ lib/customiser/     The home designer at `/listings/<slug>/design` — Pine
                     turns them into `public/photos/design/` and the
                     GENERATED `photo-regions.generated.ts`. Adding a
                     photograph is one JSON file and one run of the script.
+                    The default view in both tabs is Pine Grove's own
+                    Interactive Visualizer (rendered for them by Cummins
+                    Configurator): one sample house and one sample kitchen,
+                    stacked from transparent layers exactly as Pine Grove
+                    stacks them. `scripts/import-visualizer.py` copies every
+                    layer and swatch into `public/photos/visualizer/` and
+                    writes the GENERATED `visualizer.generated.ts`;
+                    `visualizer.ts` reads it in and out of the URL (`ve.`,
+                    `vk.`, and `ev`/`kv` for which view a design means).
                     `homeDesigner` in page-config switches the whole thing
                     off.
 lib/attribution.ts  First-touch UTM parameters and referrer, kept in

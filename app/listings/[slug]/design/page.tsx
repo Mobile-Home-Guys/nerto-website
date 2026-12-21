@@ -59,7 +59,7 @@ export default async function DesignPage(props: PageProps<"/listings/[slug]/desi
         <Eyebrow className="mt-8">Home designer · {listing.builder}</Eyebrow>
         <h1 className="mt-5 font-display text-headline text-balance text-ink">Design the {listing.name}</h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted text-pretty">
-          {`${listing.dimensions} · ${listing.beds} bed · ${listing.baths} bath. Pick from Pine Grove’s own exterior and kitchen selections and see them on this plan. Standard and optional are marked apart; we confirm what each option adds.`}
+          {`${listing.dimensions} · ${listing.beds} bed · ${listing.baths} bath. Pick from Pine Grove’s own exterior and kitchen selections and see them in Pine Grove’s visualizer, or on this plan. Standard and optional are marked apart; we confirm what each option adds.`}
         </p>
         <div className="mt-10">
           <DesignStudio spec={spec} homeName={homeName} initialQuery={q.toString()} photos={scenesFor(listing.slug)} />

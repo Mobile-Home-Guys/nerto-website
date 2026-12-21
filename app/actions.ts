@@ -6,10 +6,29 @@ import { site } from "@/lib/site";
 import { parseAttribution } from "@/lib/attribution";
 import { submitLead } from "@/lib/ghl/submit";
 import { sendTourNotice } from "@/lib/tour-notice";
-import { TIME_SLOTS, type WalkthroughField, type WalkthroughState } from "@/lib/walkthrough";
+import {
+  TIME_SLOTS,
+  type WalkthroughField,
+  type WalkthroughState,
+} from "@/lib/walkthrough";
 import { planSpec } from "@/lib/customiser/plan";
-import { describeExterior, readExterior, writeExterior } from "@/lib/customiser/choices";
-import { describeKitchen, readKitchen, writeKitchen } from "@/lib/customiser/kitchen-choices";
+import {
+  describeExterior,
+  readExterior,
+  writeExterior,
+} from "@/lib/customiser/choices";
+import {
+  describeKitchen,
+  readKitchen,
+  writeKitchen,
+} from "@/lib/customiser/kitchen-choices";
+import {
+  describeVisualizer,
+  readModes,
+  readVisualizer,
+  writeModes,
+  writeVisualizer,
+} from "@/lib/customiser/visualizer";
 import type { DesignField, DesignState } from "@/lib/customiser/lead";
 
 const digits = (s: string) => s.replace(/\D/g, "");
@@ -56,7 +75,10 @@ export async function requestWalkthrough(
     fieldErrors.email = "That email doesn't look right.";
   if (values.phone && digits(values.phone).length < 10)
     fieldErrors.phone = "Ten digits, or leave it blank.";
-  if (values.date && new Date(values.date) < new Date(new Date().toDateString()))
+  if (
+    values.date &&
+    new Date(values.date) < new Date(new Date().toDateString())
+  )
     fieldErrors.date = "Pick a date that hasn't happened yet.";
 
   if (Object.keys(fieldErrors).length > 0) {
@@ -82,7 +104,9 @@ export async function requestWalkthrough(
     email: values.email,
     phone: values.phone || undefined,
     homeName,
-    homeUrl: listing ? `${site.url.replace(/\/$/, "")}/listings/${listing.slug}` : undefined,
+    homeUrl: listing
+      ? `${site.url.replace(/\/$/, "")}/listings/${listing.slug}`
+      : undefined,
     savedHomes: clean(formData.get("savedHomes"), 600)
       .split(",")
       .map((s) => s.trim())
@@ -109,7 +133,11 @@ export async function requestWalkthrough(
   /* A walkthrough asked for is a lot appointment: the AI app moves the
      contact's card there. Only when GHL took the contact; never throws. */
   if (result.contactId) {
-    await sendTourNotice(result.contactId, "request", process.env.GHL_LOCATION_ID);
+    await sendTourNotice(
+      result.contactId,
+      "request",
+      process.env.GHL_LOCATION_ID,
+    );
   }
 
   /* The thank-you page is the conversion URL Google Ads and GA count. */
@@ -125,7 +153,10 @@ export async function requestWalkthrough(
  * Grove does not offer on that plan. The note lists every selection, marks
  * the optional ones, and the link reopens the design as it was sent.
  */
-export async function sendDesign(_prev: DesignState, formData: FormData): Promise<DesignState> {
+export async function sendDesign(
+  _prev: DesignState,
+  formData: FormData,
+): Promise<DesignState> {
   if (clean(formData.get("company"))) {
     return { status: "ok", message: "Thanks — we'll be in touch shortly." };
   }
@@ -143,18 +174,33 @@ export async function sendDesign(_prev: DesignState, formData: FormData): Promis
   if (values.phone && digits(values.phone).length < 10)
     fieldErrors.phone = "Ten digits, or leave it blank.";
   if (Object.keys(fieldErrors).length > 0) {
-    return { status: "error", message: "Almost — fix the highlighted fields.", fieldErrors, values };
+    return {
+      status: "error",
+      message: "Almost — fix the highlighted fields.",
+      fieldErrors,
+      values,
+    };
   }
 
   const listing = getListing(clean(formData.get("home"), 80));
   const spec = listing && planSpec(listing);
   if (!listing || !spec) {
-    return { status: "error", message: `That plan can't be designed here. Call us on ${site.phone}.`, values };
+    return {
+      status: "error",
+      message: `That plan can't be designed here. Call us on ${site.phone}.`,
+      values,
+    };
   }
   const params = new URLSearchParams(clean(formData.get("design"), 2000));
   const exterior = readExterior(spec, params);
   const kitchen = readKitchen(params);
-  const query = writeKitchen(kitchen, writeExterior(spec, exterior)).toString();
+  const vExterior = readVisualizer("exterior", params);
+  const vKitchen = readVisualizer("kitchen", params);
+  const modes = readModes(params);
+  const q = writeKitchen(kitchen, writeExterior(spec, exterior));
+  writeVisualizer("exterior", vExterior, q);
+  writeVisualizer("kitchen", vKitchen, q);
+  const query = writeModes(modes, q).toString();
   const base = site.url.replace(/\/$/, "");
   const designUrl = `${base}/listings/${listing.slug}/design${query ? `?${query}` : ""}`;
 
@@ -163,10 +209,20 @@ export async function sendDesign(_prev: DesignState, formData: FormData): Promis
   const notes = [
     values.message,
     `Design for ${listing.model ?? listing.name} (Pine Grove):`,
-    "Exterior",
-    ...describeExterior(spec, exterior).map(line),
-    "Kitchen",
-    ...describeKitchen(kitchen).map(line),
+    modes.exterior === "visualizer"
+      ? "Exterior (Pine Grove visualizer)"
+      : "Exterior",
+    ...(modes.exterior === "visualizer"
+      ? describeVisualizer("exterior", vExterior)
+      : describeExterior(spec, exterior)
+    ).map(line),
+    modes.kitchen === "visualizer"
+      ? "Kitchen (Pine Grove visualizer)"
+      : "Kitchen",
+    ...(modes.kitchen === "visualizer"
+      ? describeVisualizer("kitchen", vKitchen)
+      : describeKitchen(kitchen)
+    ).map(line),
     `Open the design: ${designUrl}`,
     "Colours on screen are approximate; availability and cost to be confirmed with Pine Grove.",
   ]
@@ -178,7 +234,10 @@ export async function sendDesign(_prev: DesignState, formData: FormData): Promis
     name: values.name,
     email: values.email,
     phone: values.phone || undefined,
-    homeName: listing.model && listing.model !== listing.name ? `${listing.name} · ${listing.model}` : listing.name,
+    homeName:
+      listing.model && listing.model !== listing.name
+        ? `${listing.name} · ${listing.model}`
+        : listing.name,
     homeUrl: designUrl,
     savedHomes: clean(formData.get("savedHomes"), 600)
       .split(",")
