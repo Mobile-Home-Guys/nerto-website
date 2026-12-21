@@ -415,7 +415,25 @@ export function DesignStudio({
                 onChange={setVExt}
               />
             ) : (
-              <ExteriorOptions spec={spec} c={ext} e={e} />
+              <ExteriorOptions
+                spec={spec}
+                c={ext}
+                e={e}
+                only={
+                  mode === "photo" && photos.exterior
+                    ? (
+                        [
+                          ["siding", "siding"],
+                          ["shutters", "shutters"],
+                          ["roof", "roof"],
+                          ["door", "doorColour"],
+                        ] as const
+                      )
+                        .filter(([r]) => photos.exterior?.regions[r])
+                        .map(([, k]) => k)
+                    : undefined
+                }
+              />
             )
           ) : modes.kitchen === "visualizer" ? (
             <VisualizerOptions
@@ -529,11 +547,15 @@ function ExteriorOptions({
   spec,
   c,
   e,
+  only,
 }: {
   spec: PlanSpec;
   c: ExteriorChoices;
   e: <K extends keyof ExteriorChoices>(k: K) => (v: ExteriorChoices[K]) => void;
+  /** On a photograph, only the choices it can show: the rest would do nothing. */
+  only?: (keyof ExteriorChoices)[];
 }) {
+  const show = (k: keyof ExteriorChoices) => !only || only.includes(k);
   const pitches = [spec.standardPitch, ...spec.optionalPitches];
   const walls = [spec.standardSidewall, ...spec.optionalSidewalls];
   const accentGroups: Group[] =
@@ -544,175 +566,202 @@ function ExteriorOptions({
         : [];
   return (
     <>
-      <Field label="Roof pitch">
-        <div className="flex flex-wrap gap-2">
-          {([3, 4, 5, 7] as Pitch[]).map((p) => {
-            const ok = pitches.includes(p);
-            return (
-              <Chip
-                key={p}
-                on={c.pitch === p}
-                disabled={!ok}
-                title={ok ? undefined : PITCH_REASON[p]}
-                onClick={() => e("pitch")(p)}
-              >
-                {p}/12{p === spec.standardPitch ? " · std" : ""}
-              </Chip>
-            );
-          })}
-        </div>
-        {spec.optionalPitches.length === 0 && (
-          <p className="mt-2 text-xs text-muted">
-            {spec.sections === "single"
-              ? "Pine Grove builds single-section homes at 4/12. Steeper roofs are offered on 24′- and 28′-wide multi-sections."
-              : "Steeper roofs are offered on 24′- and 28′-wide multi-sections only."}
-          </p>
-        )}
-      </Field>
-
-      <Field label="Sidewalls">
-        <div className="flex flex-wrap gap-2">
-          {[spec.standardSidewall, 96].map((w) => {
-            const ok = walls.includes(w);
-            return (
-              <Chip
-                key={w}
-                on={c.sidewall === w}
-                disabled={!ok}
-                title={
-                  ok
-                    ? undefined
-                    : "Pine Grove lists 7′4″ sidewalls on NETR multi-sections, with no 8′ option."
-                }
-                onClick={() => e("sidewall")(w)}
-              >
-                {ftIn(w)}
-                {w === spec.standardSidewall ? " · std" : ""}
-              </Chip>
-            );
-          })}
-        </div>
-      </Field>
-
-      <Swatches
-        label="Siding"
-        groups={SIDING}
-        value={c.siding}
-        onChange={e("siding")}
-      />
-
-      <Field label="Gable accent">
-        <div className="flex flex-wrap gap-2">
-          {(
-            [
-              ["none", "None · std"],
-              ["shakes", "Shakes"],
-              ["board-and-batten", "Board & batten"],
-            ] as const
-          ).map(([id, label]) => (
-            <Chip
-              key={id}
-              on={c.accent === id}
-              onClick={() => {
-                e("accent")(id);
-                if (id === "shakes") e("accentColour")(SHAKES.options[0].id);
-                if (id === "board-and-batten")
-                  e("accentColour")(BOARD_AND_BATTEN.options[0].id);
-              }}
-            >
-              {label}
-            </Chip>
-          ))}
-        </div>
-        {accentGroups.length > 0 && (
-          <div className="mt-3">
-            <Swatches
-              label=""
-              groups={accentGroups}
-              value={c.accentColour}
-              onChange={e("accentColour")}
-              bare
-            />
-          </div>
-        )}
-      </Field>
-
-      <Swatches
-        label="Shingles"
-        groups={SHINGLES}
-        value={c.roof}
-        onChange={e("roof")}
-      />
-      <Swatches
-        label="Trim"
-        groups={[TRIM]}
-        value={c.trim}
-        onChange={e("trim")}
-      />
-      <Swatches
-        label="Shutters"
-        groups={[SHUTTERS]}
-        value={c.shutters}
-        onChange={e("shutters")}
-      />
-      <Swatches
-        label="Lineals"
-        groups={[{ ...LINEALS, options: LINEALS.options }]}
-        value={c.lineals}
-        onChange={e("lineals")}
-        none={{
-          label: "None · std",
-          on: c.lineals === "none",
-          pick: () => e("lineals")("none"),
-        }}
-      />
-
-      <Field
-        label="Front door"
-        value={
-          DOOR_STYLES.flatMap((g) => g.options).find((d) => d.id === c.door)
-            ?.label
-        }
-      >
-        {DOOR_STYLES.map((g) => (
-          <div key={g.label} className="mt-3 first:mt-0">
-            <GroupHead label={g.label} tier={g.tier} />
-            <div className="mt-2 grid grid-cols-6 gap-1.5">
-              {g.options.map((d) => (
-                <button
-                  key={d.id}
-                  title={d.label}
-                  aria-label={d.label}
-                  aria-pressed={c.door === d.id}
-                  onClick={() => e("door")(d.id)}
-                  className={cx(
-                    "rounded-lg border bg-surface p-1 transition-colors",
-                    c.door === d.id
-                      ? "border-ink ring-1 ring-ink"
-                      : "border-line hover:border-line-strong",
-                  )}
+      {only && (
+        <p className="text-sm leading-relaxed text-muted">
+          These are the parts this photograph can change. Roof pitch, sidewalls,
+          gable accents, trim, lineals and the door style are on the scale
+          drawing.
+        </p>
+      )}
+      {show("pitch") && (
+        <Field label="Roof pitch">
+          <div className="flex flex-wrap gap-2">
+            {([3, 4, 5, 7] as Pitch[]).map((p) => {
+              const ok = pitches.includes(p);
+              return (
+                <Chip
+                  key={p}
+                  on={c.pitch === p}
+                  disabled={!ok}
+                  title={ok ? undefined : PITCH_REASON[p]}
+                  onClick={() => e("pitch")(p)}
                 >
-                  <DoorPreview
-                    style={d.id}
-                    colour={
-                      DOOR_COLOURS.flatMap((x) => x.options).find(
-                        (x) => x.id === c.doorColour,
-                      )!.hex
-                    }
-                    className="h-12 w-full"
-                  />
-                </button>
-              ))}
-            </div>
+                  {p}/12{p === spec.standardPitch ? " · std" : ""}
+                </Chip>
+              );
+            })}
           </div>
-        ))}
-      </Field>
-      <Swatches
-        label="Door colour"
-        groups={DOOR_COLOURS}
-        value={c.doorColour}
-        onChange={e("doorColour")}
-      />
+          {spec.optionalPitches.length === 0 && (
+            <p className="mt-2 text-xs text-muted">
+              {spec.sections === "single"
+                ? "Pine Grove builds single-section homes at 4/12. Steeper roofs are offered on 24′- and 28′-wide multi-sections."
+                : "Steeper roofs are offered on 24′- and 28′-wide multi-sections only."}
+            </p>
+          )}
+        </Field>
+      )}
+
+      {show("sidewall") && (
+        <Field label="Sidewalls">
+          <div className="flex flex-wrap gap-2">
+            {[spec.standardSidewall, 96].map((w) => {
+              const ok = walls.includes(w);
+              return (
+                <Chip
+                  key={w}
+                  on={c.sidewall === w}
+                  disabled={!ok}
+                  title={
+                    ok
+                      ? undefined
+                      : "Pine Grove lists 7′4″ sidewalls on NETR multi-sections, with no 8′ option."
+                  }
+                  onClick={() => e("sidewall")(w)}
+                >
+                  {ftIn(w)}
+                  {w === spec.standardSidewall ? " · std" : ""}
+                </Chip>
+              );
+            })}
+          </div>
+        </Field>
+      )}
+
+      {show("siding") && (
+        <Swatches
+          label="Siding"
+          groups={SIDING}
+          value={c.siding}
+          onChange={e("siding")}
+        />
+      )}
+
+      {show("accent") && (
+        <Field label="Gable accent">
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                ["none", "None · std"],
+                ["shakes", "Shakes"],
+                ["board-and-batten", "Board & batten"],
+              ] as const
+            ).map(([id, label]) => (
+              <Chip
+                key={id}
+                on={c.accent === id}
+                onClick={() => {
+                  e("accent")(id);
+                  if (id === "shakes") e("accentColour")(SHAKES.options[0].id);
+                  if (id === "board-and-batten")
+                    e("accentColour")(BOARD_AND_BATTEN.options[0].id);
+                }}
+              >
+                {label}
+              </Chip>
+            ))}
+          </div>
+          {accentGroups.length > 0 && (
+            <div className="mt-3">
+              <Swatches
+                label=""
+                groups={accentGroups}
+                value={c.accentColour}
+                onChange={e("accentColour")}
+                bare
+              />
+            </div>
+          )}
+        </Field>
+      )}
+
+      {show("roof") && (
+        <Swatches
+          label="Shingles"
+          groups={SHINGLES}
+          value={c.roof}
+          onChange={e("roof")}
+        />
+      )}
+      {show("trim") && (
+        <Swatches
+          label="Trim"
+          groups={[TRIM]}
+          value={c.trim}
+          onChange={e("trim")}
+        />
+      )}
+      {show("shutters") && (
+        <Swatches
+          label="Shutters"
+          groups={[SHUTTERS]}
+          value={c.shutters}
+          onChange={e("shutters")}
+        />
+      )}
+      {show("lineals") && (
+        <Swatches
+          label="Lineals"
+          groups={[{ ...LINEALS, options: LINEALS.options }]}
+          value={c.lineals}
+          onChange={e("lineals")}
+          none={{
+            label: "None · std",
+            on: c.lineals === "none",
+            pick: () => e("lineals")("none"),
+          }}
+        />
+      )}
+
+      {show("door") && (
+        <Field
+          label="Front door"
+          value={
+            DOOR_STYLES.flatMap((g) => g.options).find((d) => d.id === c.door)
+              ?.label
+          }
+        >
+          {DOOR_STYLES.map((g) => (
+            <div key={g.label} className="mt-3 first:mt-0">
+              <GroupHead label={g.label} tier={g.tier} />
+              <div className="mt-2 grid grid-cols-6 gap-1.5">
+                {g.options.map((d) => (
+                  <button
+                    key={d.id}
+                    title={d.label}
+                    aria-label={d.label}
+                    aria-pressed={c.door === d.id}
+                    onClick={() => e("door")(d.id)}
+                    className={cx(
+                      "rounded-lg border bg-surface p-1 transition-colors",
+                      c.door === d.id
+                        ? "border-ink ring-1 ring-ink"
+                        : "border-line hover:border-line-strong",
+                    )}
+                  >
+                    <DoorPreview
+                      style={d.id}
+                      colour={
+                        DOOR_COLOURS.flatMap((x) => x.options).find(
+                          (x) => x.id === c.doorColour,
+                        )!.hex
+                      }
+                      className="h-12 w-full"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </Field>
+      )}
+      {show("doorColour") && (
+        <Swatches
+          label="Door colour"
+          groups={DOOR_COLOURS}
+          value={c.doorColour}
+          onChange={e("doorColour")}
+        />
+      )}
     </>
   );
 }
