@@ -1,11 +1,15 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { listings } from "@/lib/homes";
+import { getListing, listings } from "@/lib/homes";
 import { site } from "@/lib/site";
 import { parseAttribution } from "@/lib/attribution";
 import { submitLead } from "@/lib/ghl/submit";
 import { TIME_SLOTS, type WalkthroughField, type WalkthroughState } from "@/lib/walkthrough";
+import { planSpec } from "@/lib/customiser/plan";
+import { describeExterior, readExterior, writeExterior } from "@/lib/customiser/choices";
+import { describeKitchen, readKitchen, writeKitchen } from "@/lib/customiser/kitchen-choices";
+import type { DesignField, DesignState } from "@/lib/customiser/lead";
 
 const digits = (s: string) => s.replace(/\D/g, "");
 const clean = (v: FormDataEntryValue | null, max = 200) =>
@@ -101,4 +105,86 @@ export async function requestWalkthrough(
 
   /* The thank-you page is the conversion URL Google Ads and GA count. */
   redirect("/thank-you?form=walkthrough-request");
+}
+
+/**
+ * Takes a design from the home designer (`app/listings/[slug]/design`).
+ *
+ * The design arrives as the page's own query string and is read again here
+ * through the same validators the page draws with, so what reaches the CRM is
+ * exactly what was drawn — and a forged post cannot describe an option Pine
+ * Grove does not offer on that plan. The note lists every selection, marks
+ * the optional ones, and the link reopens the design as it was sent.
+ */
+export async function sendDesign(_prev: DesignState, formData: FormData): Promise<DesignState> {
+  if (clean(formData.get("company"))) {
+    return { status: "ok", message: "Thanks — we'll be in touch shortly." };
+  }
+
+  const values = {
+    name: clean(formData.get("name"), 80),
+    email: clean(formData.get("email"), 120),
+    phone: clean(formData.get("phone"), 32),
+    message: clean(formData.get("message"), 1000),
+  };
+  const fieldErrors: Partial<Record<DesignField, string>> = {};
+  if (values.name.length < 2) fieldErrors.name = "Tell us what to call you.";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(values.email))
+    fieldErrors.email = "That email doesn't look right.";
+  if (values.phone && digits(values.phone).length < 10)
+    fieldErrors.phone = "Ten digits, or leave it blank.";
+  if (Object.keys(fieldErrors).length > 0) {
+    return { status: "error", message: "Almost — fix the highlighted fields.", fieldErrors, values };
+  }
+
+  const listing = getListing(clean(formData.get("home"), 80));
+  const spec = listing && planSpec(listing);
+  if (!listing || !spec) {
+    return { status: "error", message: `That plan can't be designed here. Call us on ${site.phone}.`, values };
+  }
+  const params = new URLSearchParams(clean(formData.get("design"), 2000));
+  const exterior = readExterior(spec, params);
+  const kitchen = readKitchen(params);
+  const query = writeKitchen(kitchen, writeExterior(spec, exterior)).toString();
+  const base = site.url.replace(/\/$/, "");
+  const designUrl = `${base}/listings/${listing.slug}/design${query ? `?${query}` : ""}`;
+
+  const line = (r: { label: string; value: string; optional: boolean }) =>
+    `- ${r.label}: ${r.value}${r.optional ? "  [optional]" : ""}`;
+  const notes = [
+    values.message,
+    `Design for ${listing.model ?? listing.name} (Pine Grove):`,
+    "Exterior",
+    ...describeExterior(spec, exterior).map(line),
+    "Kitchen",
+    ...describeKitchen(kitchen).map(line),
+    `Open the design: ${designUrl}`,
+    "Colours on screen are approximate; availability and cost to be confirmed with Pine Grove.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const result = await submitLead({
+    form: "home-design",
+    name: values.name,
+    email: values.email,
+    phone: values.phone || undefined,
+    homeName: listing.model && listing.model !== listing.name ? `${listing.name} · ${listing.model}` : listing.name,
+    homeUrl: designUrl,
+    savedHomes: clean(formData.get("savedHomes"), 600)
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+    notes,
+    attribution: parseAttribution(formData.get("attribution")),
+  });
+
+  if (!result.ok) {
+    return {
+      status: "error",
+      message: `Something broke on our end. Call us on ${site.phone} and we'll take it down by hand.`,
+      values,
+    };
+  }
+  redirect("/thank-you?form=home-design");
 }

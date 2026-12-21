@@ -27,6 +27,10 @@ const COPY: Record<string, { title: string; body: string }> = {
     title: "That's booked on our side.",
     body: "A real person will be in touch to confirm the time. No pressure, no obligation.",
   },
+  "home-design": {
+    title: "Your design is with us.",
+    body: "A real person will go through it with you — what Pine Grove can build on that plan, and what each option adds. No pressure, no obligation.",
+  },
   "prequalify-page": {
     title: "Got it — we'll call you.",
     body: "We'll call you with a pre-approval range, usually the same day.",

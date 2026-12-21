@@ -38,6 +38,8 @@ import {
 import { photoFor } from "@/lib/photos";
 import { site } from "@/lib/site";
 import { breadcrumbJsonLd, homeTypeWords, jsonLdScript } from "@/lib/seo";
+import { pages } from "@/lib/page-config";
+import { planSpec } from "@/lib/customiser/plan";
 
 export function generateStaticParams() {
   return listings.map((l) => ({ slug: l.slug }));
@@ -101,6 +103,7 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
   const community = listing.communitySlug ? getCommunity(listing.communitySlug) : undefined;
   const related = relatedListings(listing);
   const perSqFt = listing.price === undefined ? undefined : listing.price / listing.sqft;
+  const designable = pages.homeDesigner && !!planSpec(listing);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -374,6 +377,21 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
                     Manufacturer&rsquo;s drawing · {listing.builder}
                   </figcaption>
                 </figure>
+              </div>
+            )}
+
+            {/* The home designer — Pine Grove plans only. */}
+            {designable && (
+              <div className="mt-16 rounded-card border border-line bg-surface p-6 sm:p-8">
+                <Eyebrow index={index()}>Design it</Eyebrow>
+                <h2 className="mt-5 font-display text-title text-ink">Choose the outside and the kitchen</h2>
+                <p className="mt-4 max-w-xl leading-relaxed text-muted">
+                  Siding, roof, shutters, door, cabinets, countertops and floors — {listing.builder}&rsquo;s own
+                  options, drawn on this plan as you pick them, standard and optional marked apart.
+                </p>
+                <ButtonLink href={`/listings/${listing.slug}/design`} className="mt-6">
+                  Open the home designer
+                </ButtonLink>
               </div>
             )}
 
