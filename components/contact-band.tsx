@@ -135,14 +135,19 @@ export function ContactBand() {
 
       <div>
         <label className={label} htmlFor="contact-budget">
-          Budget{req}
+          Total project budget{req}
         </label>
+        <p id="contact-budget-help" className="-mt-0.5 mb-2 text-xs leading-relaxed text-muted">
+          The home, the land if you need it, and the site work (well, septic,
+          driveway, slab and power), all together.
+        </p>
         <div className="relative">
           <Icon.Dollar className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
           {/* Keyed so a rejected submission does not blank it — see quote-form. */}
           <select
             key={`budget-${was.budget ?? ""}`}
             id="contact-budget"
+            aria-describedby="contact-budget-help"
             name="budget"
             defaultValue={was.budget ?? ""}
             required

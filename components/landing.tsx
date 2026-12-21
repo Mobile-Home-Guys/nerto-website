@@ -123,15 +123,15 @@ const MYTHS = [
 const STEPS = [
   {
     title: "Tell us your situation",
-    body: "A few details about what you need, roughly what you can spend, and where you want to live.",
+    body: "Where you want to live, whether you already have land, and what you can put toward the whole project: the home, the land and the site work together.",
   },
   {
-    title: "We match home and plan",
-    body: "We put the right plan against the right financing for your situation, and price the site work honestly.",
+    title: "Get pre-approved, then pick",
+    body: "Our lender helps you get pre-approved first. Then we fit a home and a piece of land to that number, with the site work in the same quote.",
   },
   {
-    title: "We handle setup and delivery",
-    body: "Permits, transport, the set, the connections and the skirting. You get keys.",
+    title: "We build it, land to keys",
+    body: "Permits, site work, well, septic, driveway, slab, power, the set and the finish work, by our own crews. You get keys.",
   },
 ];
 
@@ -231,8 +231,10 @@ export function Landing({ listingSeries, listingsHeadline, listingsLede }: Landi
                 </h1>
 
                 <p className="mx-auto mb-8 max-w-xl text-lg text-white/85 md:mx-0 md:text-xl">
-                  Quality manufactured homes at unbeatable prices. We make
-                  homeownership affordable.
+                  A NERTO home is a whole project, not just a house. We help
+                  you find the land, then handle the site work, the well and
+                  septic, the driveway, the slab, the power and the set, right
+                  through to keys.
                 </p>
 
                 <div className="mb-8 flex flex-col justify-center gap-4 sm:flex-row md:justify-start">

@@ -86,8 +86,8 @@ export const faq: FaqItem[] = [
   {
     question: "What does a quoted price include?",
     answer: [
-      "What is on the quote, and we will go through it line by line with you. Transport distance, the set, skirting, utility connections and any options allowance are each either in a given quote or they are not, and we would rather tell you which than let a headline number do the talking.",
-      "Land, site work, permits, taxes and title fees are quoted separately, because they genuinely vary parcel by parcel — the pad, the drive, the well, the septic and the power run are the one set of numbers nobody can guess from a distance.",
+      "A NERTO home is a whole project, so the quote is too: the home, delivery and the set, and the site work that makes it livable, which means the slab, the driveway, the well, the septic and the power. If you need land, our realtor helps you find it and it goes into the same plan. We go through every line with you before you commit.",
+      "That is also why we do not post one price. The site work changes from one parcel to the next, so the honest number comes after we know where the home is going. Getting pre-approved first tells you what you can put toward the whole project.",
     ],
   },
   {
