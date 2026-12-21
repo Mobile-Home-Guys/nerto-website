@@ -12,6 +12,7 @@ import {
   SHUTTERS,
   SIDING,
   TRIM,
+  findSwatch,
   type Tier,
 } from "@/lib/customiser/exterior";
 import {
@@ -24,6 +25,7 @@ import {
   TILES,
   WALLS,
   BACKSPLASH_STANDARD,
+  findIn,
 } from "@/lib/customiser/kitchen";
 import {
   describeExterior,
@@ -32,22 +34,24 @@ import {
   type ExteriorChoices,
   type SummaryRow,
 } from "@/lib/customiser/choices";
-import {
-  describeKitchen,
-  readKitchen,
-  writeKitchen,
-  type KitchenChoices,
-} from "@/lib/customiser/kitchen-choices";
+import { describeKitchen, readKitchen, writeKitchen, type KitchenChoices } from "@/lib/customiser/kitchen-choices";
 import { EMPTY_DESIGN_STATE } from "@/lib/customiser/lead";
 import { ftIn } from "@/lib/customiser/units";
 import type { Pitch, PlanSpec } from "@/lib/customiser/plan";
 import { DoorPreview, Elevation, type View } from "./elevation";
 import { KitchenScene, MaterialBoard } from "./kitchen-scene";
+import { PhotoRecolour } from "./photo-recolour";
+import type { ScenePhoto } from "@/lib/customiser/photo";
 import { LeadContext } from "../lead-context";
 import { Badge, buttonStyles, cx, Icon } from "../ui";
 
 type Pickable = { id: string; label: string; hex?: string };
-type Group<P extends Pickable = Pickable> = { label: string; tier: Tier; note?: string; options: P[] };
+type Group<P extends Pickable = Pickable> = {
+  label: string;
+  tier: Tier;
+  note?: string;
+  options: P[];
+};
 
 /**
  * The home designer: Pine Grove's exterior and kitchen options on one plan,
@@ -58,10 +62,13 @@ export function DesignStudio({
   spec,
   homeName,
   initialQuery,
+  photos,
 }: {
   spec: PlanSpec;
   homeName: string;
   initialQuery: string;
+  /** Pine Grove's photographs, with the regions this designer repaints. */
+  photos: { exterior?: ScenePhoto; kitchen?: ScenePhoto };
 }) {
   const [ext, setExt] = useState<ExteriorChoices>(() => readExterior(spec, new URLSearchParams(initialQuery)));
   const [kit, setKit] = useState<KitchenChoices>(() => readKitchen(new URLSearchParams(initialQuery)));
@@ -69,6 +76,18 @@ export function DesignStudio({
     new URLSearchParams(initialQuery).get("tab") === "kitchen" ? "kitchen" : "exterior",
   );
   const [view, setView] = useState<View>("front");
+  const [mode, setMode] = useState<"photo" | "drawing">(photos.exterior ? "photo" : "drawing");
+
+  const exteriorColours = {
+    siding: findSwatch(SIDING, ext.siding)?.hex,
+    shutters: findSwatch([SHUTTERS], ext.shutters)?.hex,
+    door: findSwatch(DOOR_COLOURS, ext.doorColour)?.hex,
+    roof: findSwatch(SHINGLES, ext.roof)?.hex,
+  };
+  const kitchenColours = {
+    cabinets: findIn(CABINETS, kit.cabinet)?.hex,
+    walls: findIn(WALLS, kit.wall)?.hex,
+  };
 
   const query = useMemo(() => {
     const q = writeKitchen(kit, writeExterior(spec, ext));
@@ -81,15 +100,25 @@ export function DesignStudio({
     window.history.replaceState(window.history.state, "", url);
   }, [query]);
 
-  const e = <K extends keyof ExteriorChoices>(k: K) => (v: ExteriorChoices[K]) => setExt((c) => ({ ...c, [k]: v }));
-  const k = <K extends keyof KitchenChoices>(key: K) => (v: KitchenChoices[K]) => setKit((c) => ({ ...c, [key]: v }));
+  const e =
+    <K extends keyof ExteriorChoices>(k: K) =>
+    (v: ExteriorChoices[K]) =>
+      setExt((c) => ({ ...c, [k]: v }));
+  const k =
+    <K extends keyof KitchenChoices>(key: K) =>
+    (v: KitchenChoices[K]) =>
+      setKit((c) => ({ ...c, [key]: v }));
 
   const read = spec.openings;
   const counts = useMemo(() => {
     if (!read) return undefined;
     const all = Object.values(read.elev).flat();
     const windows = all.filter((o) => o.type === "window");
-    return { windows: windows.length, heights: windows.filter((w) => w.h).length, doors: all.length - windows.length };
+    return {
+      windows: windows.length,
+      heights: windows.filter((w) => w.h).length,
+      doors: all.length - windows.length,
+    };
   }, [read]);
 
   return (
@@ -114,7 +143,59 @@ export function DesignStudio({
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {/* ---------------- Drawing ---------------- */}
         <div className="min-w-0">
-          {tab === "exterior" ? (
+          {tab === "exterior" && photos.exterior && (
+            <div
+              role="group"
+              aria-label="Show the exterior as"
+              className="mb-4 inline-flex rounded-full border border-line bg-paper p-1 text-sm"
+            >
+              {(
+                [
+                  ["photo", "Photograph"],
+                  ["drawing", "Scale drawing"],
+                ] as const
+              ).map(([m, label]) => (
+                <button
+                  key={m}
+                  onClick={() => setMode(m)}
+                  aria-pressed={mode === m}
+                  className={cx(
+                    "rounded-full px-4 py-1.5 font-medium transition-colors",
+                    mode === m ? "bg-ink text-paper" : "text-muted hover:text-ink",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          {tab === "exterior" && photos.exterior && mode === "photo" ? (
+            <>
+              <PhotoRecolour
+                scene={photos.exterior}
+                colours={exteriorColours}
+                alt={`Pine Grove's photograph of this home, in the colours chosen`}
+                className="rounded-card border border-line"
+              />
+              <div className="mt-5 space-y-2 text-[0.82rem] leading-relaxed text-muted">
+                <p>
+                  {`Pine Grove's own photograph of this home, repainted in the colours you pick: ${listOf(
+                    (["siding", "shutters", "door", "roof"] as const)
+                      .filter((r) => photos.exterior?.regions[r])
+                      .map((r) => (r === "door" ? "front door" : r)),
+                  )}. `}
+                  {photos.exterior.note ? `${photos.exterior.note} ` : null}
+                  Each colour is measured from Pine Grove&rsquo;s product photograph and balanced against the white trim
+                  in this one, so it sits in the same daylight; the shadows and texture are the photograph&rsquo;s own.
+                </p>
+                <p>
+                  A photograph can change colour, not shape. The roof pitch, the door style, gable accents and trim are
+                  shown on the scale drawing, as are the porch and steps, which are not part of the home. A screen is
+                  not a sample: ask to see the siding before you choose.
+                </p>
+              </div>
+            </>
+          ) : tab === "exterior" ? (
             <>
               <div className="rounded-card border border-line bg-paper p-3 sm:p-5">
                 <Elevation spec={spec} choices={ext} view={view} className="h-auto w-full" />
@@ -130,15 +211,22 @@ export function DesignStudio({
                       view === v ? "border-ink" : "border-line hover:border-line-strong",
                     )}
                   >
-                    <Elevation spec={spec} choices={ext} view={v} showDimensions={false} className="h-14 w-full sm:h-20" />
+                    <Elevation
+                      spec={spec}
+                      choices={ext}
+                      view={v}
+                      showDimensions={false}
+                      className="h-14 w-full sm:h-20"
+                    />
                     <span className="mt-1 block text-center text-xs capitalize text-muted">{v}</span>
                   </button>
                 ))}
               </div>
               <div className="mt-5 space-y-2 text-[0.82rem] leading-relaxed text-muted">
                 <p>
-                  Drawn to scale from Pine Grove&rsquo;s published figures: the {ftIn((spec.openings?.width ?? spec.boxWidth) * 12)} box, the
-                  sidewall height, the roof pitch, 4″ siding courses, 15″ shutters and a 3′0″ × 6′8″ door.
+                  Drawn to scale from Pine Grove&rsquo;s published figures: the{" "}
+                  {ftIn((spec.openings?.width ?? spec.boxWidth) * 12)} box, the sidewall height, the roof pitch, 4″
+                  siding courses, 15″ shutters and a 3′0″ × 6′8″ door.
                 </p>
                 {counts ? (
                   <p>
@@ -159,49 +247,76 @@ export function DesignStudio({
                   </p>
                 )}
                 <p>
-                  The height of the floor above the ground depends on your site; it is drawn at 30″ with plain
-                  skirting. Porches and exterior design packages are not drawn.
+                  The height of the floor above the ground depends on your site; it is drawn at 30″ with plain skirting.
+                  Porches and exterior design packages are not drawn.
                 </p>
               </div>
             </>
           ) : (
             <>
-              <div className="rounded-card border border-line bg-paper p-3 sm:p-5">
-                <KitchenScene choices={kit} className="h-auto w-full" />
-              </div>
+              {photos.kitchen ? (
+                <PhotoRecolour
+                  scene={photos.kitchen}
+                  colours={kitchenColours}
+                  alt="A Pine Grove kitchen, photographed, with the cabinets and walls in the colours chosen"
+                  className="rounded-card border border-line"
+                />
+              ) : (
+                <div className="rounded-card border border-line bg-paper p-3 sm:p-5">
+                  <KitchenScene choices={kit} className="h-auto w-full" />
+                </div>
+              )}
               <div className="mt-5">
                 <MaterialBoard choices={kit} />
               </div>
-              <div className="mt-5 space-y-2 text-[0.82rem] leading-relaxed text-muted">
-                <p>
-                  The materials are Pine Grove&rsquo;s, coloured from their own product photographs. The layout is not
-                  this home&rsquo;s kitchen — Pine Grove&rsquo;s drawings give its outline, not its cabinet runs — but a
-                  generic run at standard sizes, with the standard top-freezer refrigerator, gas range, 30″ hood and
-                  double-bowl sink.
-                </p>
-                <p>
-                  Sheet vinyl and mosaic tile patterns are not published, so they are drawn in their measured colours
-                  without the pattern. Ask to see the samples.
-                </p>
-              </div>
+              {photos.kitchen ? (
+                <div className="mt-5 space-y-2 text-[0.82rem] leading-relaxed text-muted">
+                  <p>
+                    {photos.kitchen.borrowedFrom
+                      ? `Pine Grove's photograph of the kitchen in the ${photos.kitchen.borrowedFrom} — not this home's layout, which Pine Grove has not photographed. `
+                      : "Pine Grove's own photograph of this home's kitchen. "}
+                    The cabinets and walls are repainted in what you pick, each colour measured from Pine Grove&rsquo;s
+                    product photograph and set in this room&rsquo;s light; the grain and the shadows are the
+                    photograph&rsquo;s own.
+                  </p>
+                  <p>
+                    Countertops, backsplash tile and floors are patterns, and a pattern cannot be repainted honestly, so
+                    the photograph keeps its own and your choices are shown on the board below the photograph, in their
+                    measured colours. The appliances are the ones in the photograph, whatever finish you pick. Ask to
+                    see the samples.
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-5 space-y-2 text-[0.82rem] leading-relaxed text-muted">
+                  <p>
+                    The materials are Pine Grove&rsquo;s, coloured from their own product photographs. The layout is not
+                    this home&rsquo;s kitchen — Pine Grove&rsquo;s drawings give its outline, not its cabinet runs — but
+                    a generic run at standard sizes, with the standard top-freezer refrigerator, gas range, 30″ hood and
+                    double-bowl sink.
+                  </p>
+                  <p>
+                    Sheet vinyl and mosaic tile patterns are not published, so they are drawn in their measured colours
+                    without the pattern. Ask to see the samples.
+                  </p>
+                </div>
+              )}
             </>
           )}
         </div>
 
         {/* ---------------- Options ---------------- */}
         <div className="space-y-7">
-          {tab === "exterior" ? (
-            <ExteriorOptions spec={spec} c={ext} e={e} />
-          ) : (
-            <KitchenOptions c={kit} k={k} />
-          )}
+          {tab === "exterior" ? <ExteriorOptions spec={spec} c={ext} e={e} /> : <KitchenOptions c={kit} k={k} />}
         </div>
       </div>
 
       <div className="mt-16 grid gap-10 lg:grid-cols-2">
         <Summary
           rows={[
-            ...describeExterior(spec, ext).map((r) => ({ ...r, part: "Exterior" })),
+            ...describeExterior(spec, ext).map((r) => ({
+              ...r,
+              part: "Exterior",
+            })),
             ...describeKitchen(kit).map((r) => ({ ...r, part: "Kitchen" })),
           ]}
           query={query}
@@ -215,6 +330,8 @@ export function DesignStudio({
     </div>
   );
 }
+
+const listOf = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
 /* ------------------------------------------------------------------ *
  * Exterior options
@@ -238,7 +355,8 @@ function ExteriorOptions({
 }) {
   const pitches = [spec.standardPitch, ...spec.optionalPitches];
   const walls = [spec.standardSidewall, ...spec.optionalSidewalls];
-  const accentGroups: Group[] = c.accent === "shakes" ? [SHAKES] : c.accent === "board-and-batten" ? [BOARD_AND_BATTEN] : [];
+  const accentGroups: Group[] =
+    c.accent === "shakes" ? [SHAKES] : c.accent === "board-and-batten" ? [BOARD_AND_BATTEN] : [];
   return (
     <>
       <Field label="Roof pitch">
@@ -246,7 +364,13 @@ function ExteriorOptions({
           {([3, 4, 5, 7] as Pitch[]).map((p) => {
             const ok = pitches.includes(p);
             return (
-              <Chip key={p} on={c.pitch === p} disabled={!ok} title={ok ? undefined : PITCH_REASON[p]} onClick={() => e("pitch")(p)}>
+              <Chip
+                key={p}
+                on={c.pitch === p}
+                disabled={!ok}
+                title={ok ? undefined : PITCH_REASON[p]}
+                onClick={() => e("pitch")(p)}
+              >
                 {p}/12{p === spec.standardPitch ? " · std" : ""}
               </Chip>
             );
@@ -320,7 +444,11 @@ function ExteriorOptions({
         groups={[{ ...LINEALS, options: LINEALS.options }]}
         value={c.lineals}
         onChange={e("lineals")}
-        none={{ label: "None · std", on: c.lineals === "none", pick: () => e("lineals")("none") }}
+        none={{
+          label: "None · std",
+          on: c.lineals === "none",
+          pick: () => e("lineals")("none"),
+        }}
       />
 
       <Field label="Front door" value={DOOR_STYLES.flatMap((g) => g.options).find((d) => d.id === c.door)?.label}>
@@ -340,7 +468,11 @@ function ExteriorOptions({
                     c.door === d.id ? "border-ink ring-1 ring-ink" : "border-line hover:border-line-strong",
                   )}
                 >
-                  <DoorPreview style={d.id} colour={DOOR_COLOURS.flatMap((x) => x.options).find((x) => x.id === c.doorColour)!.hex} className="h-12 w-full" />
+                  <DoorPreview
+                    style={d.id}
+                    colour={DOOR_COLOURS.flatMap((x) => x.options).find((x) => x.id === c.doorColour)!.hex}
+                    className="h-12 w-full"
+                  />
                 </button>
               ))}
             </div>
@@ -363,7 +495,10 @@ function KitchenOptions({
   c: KitchenChoices;
   k: <K extends keyof KitchenChoices>(key: K) => (v: KitchenChoices[K]) => void;
 }) {
-  const hardware: Group[] = HARDWARE.map((g) => ({ ...g, options: g.options.map((h) => ({ id: h.id, label: h.label, hex: h.pull })) }));
+  const hardware: Group[] = HARDWARE.map((g) => ({
+    ...g,
+    options: g.options.map((h) => ({ id: h.id, label: h.label, hex: h.pull })),
+  }));
   const tile = c.backsplash !== BACKSPLASH_STANDARD.id;
   return (
     <>
@@ -375,9 +510,20 @@ function KitchenOptions({
         groups={TILES}
         value={c.backsplash}
         onChange={k("backsplash")}
-        none={{ label: "4″ matching · std", on: !tile, pick: () => k("backsplash")(BACKSPLASH_STANDARD.id) }}
+        none={{
+          label: "4″ matching · std",
+          on: !tile,
+          pick: () => k("backsplash")(BACKSPLASH_STANDARD.id),
+        }}
       />
-      {tile && <Swatches label="Grout" groups={[{ label: "For tile", tier: "optional", options: GROUT }]} value={c.grout} onChange={k("grout")} />}
+      {tile && (
+        <Swatches
+          label="Grout"
+          groups={[{ label: "For tile", tier: "optional", options: GROUT }]}
+          value={c.grout}
+          onChange={k("grout")}
+        />
+      )}
       <Swatches label="Kitchen floor" groups={FLOORS} value={c.floor} onChange={k("floor")} />
       <Swatches label="Kitchen walls" groups={WALLS} value={c.wall} onChange={k("wall")} />
       <Field label="Appliances" value={APPLIANCES.find((a) => a.id === c.appliances)!.note}>
@@ -592,17 +738,34 @@ function SendDesign({ slug, homeName, query }: { slug: string; homeName: string;
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <label className="block sm:col-span-2">
           <span className="eyebrow">Your name</span>
-          <input name="name" autoComplete="name" defaultValue={was.name} className={cx(field, "mt-2", errors.name && "border-ember")} />
+          <input
+            name="name"
+            autoComplete="name"
+            defaultValue={was.name}
+            className={cx(field, "mt-2", errors.name && "border-ember")}
+          />
           {errors.name && <span className="mt-1.5 block text-xs text-ember">{errors.name}</span>}
         </label>
         <label className="block">
           <span className="eyebrow">Email</span>
-          <input name="email" type="email" autoComplete="email" defaultValue={was.email} className={cx(field, "mt-2", errors.email && "border-ember")} />
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            defaultValue={was.email}
+            className={cx(field, "mt-2", errors.email && "border-ember")}
+          />
           {errors.email && <span className="mt-1.5 block text-xs text-ember">{errors.email}</span>}
         </label>
         <label className="block">
           <span className="eyebrow">Phone (optional)</span>
-          <input name="phone" type="tel" autoComplete="tel" defaultValue={was.phone} className={cx(field, "mt-2", errors.phone && "border-ember")} />
+          <input
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            defaultValue={was.phone}
+            className={cx(field, "mt-2", errors.phone && "border-ember")}
+          />
           {errors.phone && <span className="mt-1.5 block text-xs text-ember">{errors.phone}</span>}
         </label>
         <label className="block sm:col-span-2">
