@@ -104,8 +104,12 @@ export const CONTACT_FIELDS: GhlFieldDef[] = [
     name: "Budget Range",
     fieldKey: "budget_range",
     dataType: "SINGLE_OPTIONS",
-    note: "All-in price band, from the hero card and the closing band.",
+    note: "All-in project band (home, land if needed, site work), from the hero card and the closing band. The last five are the bands the forms offered before Dec 21, 2026, kept so older leads still map.",
     options: [
+      { value: "250-300k", label: "$250,000 – $300,000" },
+      { value: "300-350k", label: "$300,000 – $350,000" },
+      { value: "350-400k", label: "$350,000 – $400,000" },
+      { value: "400k-plus", label: "$400,000+" },
       { value: "under-50k", label: "Under $50,000" },
       { value: "50-100k", label: "$50,000 – $100,000" },
       { value: "100-150k", label: "$100,000 – $150,000" },
