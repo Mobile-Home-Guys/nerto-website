@@ -81,6 +81,7 @@ export const CONTACT_FIELDS: GhlFieldDef[] = [
       { value: "mainehousing-page", label: "MaineHousing financing page" },
       { value: "land-deals-map", label: "Land map pre-approval" },
       { value: "walkthrough-request", label: "Walkthrough request" },
+      { value: "home-design", label: "Home designer" },
       { value: "chat-widget", label: "Chat widget" },
     ],
   },

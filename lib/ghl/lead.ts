@@ -15,6 +15,7 @@ export const LEAD_FORMS = [
   "mainehousing-page",
   "land-deals-map",
   "walkthrough-request",
+  "home-design",
   "chat-widget",
 ] as const;
 
@@ -28,6 +29,7 @@ export const LEAD_FORM_LABEL: Record<LeadForm, string> = {
   "mainehousing-page": "MaineHousing financing page",
   "land-deals-map": "Land map pre-approval",
   "walkthrough-request": "Walkthrough request",
+  "home-design": "Home designer",
   "chat-widget": "Chat widget",
 };
 
