@@ -13,7 +13,8 @@ in the photo's own pixels (1600 x 1200):
   house    polygons around the siding — the wall faces, gable included
   roof     polygons around the shingles; sky inside them is dropped by colour
   door     the entry door's slab; `doorHoles` cut out its glass
-  shutters rectangles, one per shutter
+  shutters rectangles, one per shutter; or `shutterSeed`, one shutter's
+           rectangle, and the rest are found by colour and shape
   white    a few strips of white trim or window casing on the wall's own
            plane: the calibration target (see below)
   exclude  anything inside `house` that is not siding and is not caught by
@@ -93,6 +94,31 @@ def build(path):
     regions = {}
     tol = spec.get("tol", {})
 
+    if "shutterSeed" in spec:
+        # Shutters found by colour: every tall, solid shape in the wall that
+        # matches the one shutter outlined in `shutterSeed`, filled to its
+        # bounding box. A listed `shutters` rectangle is added to them.
+        t = {"dab": 12, "dlo": 30, "dhi": 20, **tol.get("shutters", {})}
+        area = polys((H, W), spec["house"]) & ~polys((H, W), spec.get("exclude"))
+        m = near(lab, area, polys((H, W), spec["shutterSeed"]), **t, within=area)
+        m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 5), np.uint8))
+        n, lbl, stats, _ = cv2.connectedComponentsWithStats(m)
+        found = np.zeros((H, W), bool)
+        minh = spec.get("shutterMinHeight", 60)
+        for i in range(1, n):
+            x, y, w, h, a = stats[i]
+            if h >= minh and h >= 2.2 * w and a >= 0.6 * w * h:
+                found[y:y + h, x:x + w] = True
+        # A shutter's shaded edge is darker than its face: take it in.
+        found = cv2.dilate(found.astype(np.uint8), np.ones((1, spec.get("shutterGrow", 3)), np.uint8)) > 0
+        found &= area
+        if "strict" in spec:
+            # A railing in front of a shutter is not the shutter.
+            found &= ~(polys((H, W), spec["strict"]) & ~(m > 0))
+        regions["shutters"] = found
+        taken |= found
+
     for key in ("shutters", "door"):
         if key not in spec:
             continue
@@ -100,7 +126,7 @@ def build(path):
         t = tol.get(key, {})
         if t:
             area = near(lab, area, area, t.get("dab", 12), t.get("dlo", 30), t.get("dhi", 20))
-        regions[key] = area
+        regions[key] = regions.get(key, np.zeros((H, W), bool)) | area
         taken |= area
 
     if "house" in spec:
@@ -117,7 +143,12 @@ def build(path):
             # and no closing, so a baluster is never painted as siding.
             strict = polys((H, W), spec["strict"])
             ts = {**t, **tol.get("strict", {})}
-            m = (m & ~strict) | near(lab, house & strict, seed, **ts, within=house)
+            fine = near(lab, house & strict, seed, **ts, within=house)
+            # A lap's lit edge is a line a pixel or two tall between two
+            # courses; a rail is taller and a baluster is vertical, so a
+            # short vertical closing puts back the one and not the others.
+            fine = cv2.morphologyEx(fine.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 1), np.uint8)) > 0
+            m = (m & ~strict) | (fine & house & strict)
         if "force" in spec:
             m |= house & polys((H, W), spec["force"])
         regions["siding"] = m

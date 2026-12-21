@@ -32,10 +32,56 @@ const hexLin = (hex: string): [number, number, number] => {
   return [0, 2, 4].map((i) => TO_LIN[parseInt(h.slice(i, i + 2), 16)]) as [number, number, number];
 };
 
-type Prepared = {
-  base: ImageData;
-  regions: Map<number, { idx: Uint32Array; shade: Float32Array; cover: Float32Array }>;
-};
+type Region = { idx: Uint32Array; shade: Float32Array; cover: Float32Array; smooth?: Float32Array };
+type Prepared = { base: ImageData; width: number; height: number; regions: Map<number, Region> };
+
+/** One pass of a box blur of radius `r`, along x then y. */
+function boxBlur(src: Float32Array, w: number, h: number, r: number) {
+  const tmp = new Float32Array(src.length);
+  const out = new Float32Array(src.length);
+  const n = 2 * r + 1;
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    let acc = 0;
+    for (let x = -r; x <= r; x++) acc += src[row + Math.min(w - 1, Math.max(0, x))];
+    for (let x = 0; x < w; x++) {
+      tmp[row + x] = acc / n;
+      acc += src[row + Math.min(w - 1, x + r + 1)] - src[row + Math.max(0, x - r)];
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    let acc = 0;
+    for (let y = -r; y <= r; y++) acc += tmp[Math.min(h - 1, Math.max(0, y)) * w + x];
+    for (let y = 0; y < h; y++) {
+      out[y * w + x] = acc / n;
+      acc += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x];
+    }
+  }
+  return out;
+}
+
+/**
+ * The region's light without its grain: a blur of the shading, taken over the
+ * region alone. Paint hides the grain of the wood under it; it does not hide
+ * the shadow under a door or the light from the window.
+ */
+function smoothShade(p: Prepared, r: Region) {
+  if (r.smooth) return r.smooth;
+  const { width: w, height: h } = p;
+  let num = new Float32Array(w * h);
+  let den = new Float32Array(w * h);
+  for (let j = 0; j < r.idx.length; j++) {
+    num[r.idx[j]] = r.shade[j];
+    den[r.idx[j]] = 1;
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    num = boxBlur(num, w, h, 3);
+    den = boxBlur(den, w, h, 3);
+  }
+  r.smooth = new Float32Array(r.idx.length);
+  for (let j = 0; j < r.idx.length; j++) r.smooth[j] = num[r.idx[j]] / (den[r.idx[j]] || 1);
+  return r.smooth;
+}
 
 async function bitmap(src: string) {
   const blob = await (await fetch(src)).blob();
@@ -85,21 +131,26 @@ async function prepare(scene: PhotoScene): Promise<Prepared> {
       sum += lum[j];
     }
     const mean = sum / idx.length || 1;
-    for (let j = 0; j < lum.length; j++) lum[j] /= mean;
+    // A glint on a dark shutter can be many times its mean: capped, so a
+    // light colour on it is not blown out to white.
+    for (let j = 0; j < lum.length; j++) lum[j] = Math.min(lum[j] / mean, 1.8);
     regions.set(id, { idx, shade: lum, cover });
   }
-  return { base, regions };
+  return { base, width: w, height: h, regions };
 }
 
 export function PhotoRecolour({
   scene,
   colours,
+  painted = [],
   alt,
   className,
 }: {
   scene: PhotoScene;
   /** Region name → hex. A region left out keeps the photograph's colour. */
   colours: Record<string, string | undefined>;
+  /** Regions repainted in a paint, which hides the grain of what is under it. */
+  painted?: string[];
   alt: string;
   className?: string;
 }) {
@@ -118,7 +169,7 @@ export function PhotoRecolour({
     };
   }, [scene]);
 
-  const key = JSON.stringify(colours);
+  const key = JSON.stringify([colours, painted]);
   useEffect(() => {
     const c = canvas.current;
     if (!prepared || !c) return;
@@ -134,7 +185,8 @@ export function PhotoRecolour({
       const R = tr * er,
         G = tg * eg,
         B = tb * eb;
-      const { idx, shade, cover } = r;
+      const { idx, cover } = r;
+      const shade = painted.includes(name) ? smoothShade(prepared, r) : r.shade;
       for (let j = 0; j < idx.length; j++) {
         const o = idx[j] * 4;
         const s = shade[j];

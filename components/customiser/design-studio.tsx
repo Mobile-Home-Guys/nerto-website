@@ -258,6 +258,7 @@ export function DesignStudio({
                 <PhotoRecolour
                   scene={photos.kitchen}
                   colours={kitchenColours}
+                  painted={findIn(CABINETS, kit.cabinet)?.finish.includes("Painted") ? ["cabinets"] : []}
                   alt="A Pine Grove kitchen, photographed, with the cabinets and walls in the colours chosen"
                   className="rounded-card border border-line"
                 />
