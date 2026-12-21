@@ -9,11 +9,10 @@ import { site } from "@/lib/site";
 
 const BUDGETS = [
   { value: "", label: "Select a range" },
-  { value: "under-50k", label: "Under $50,000" },
-  { value: "50-100k", label: "$50,000 – $100,000" },
-  { value: "100-150k", label: "$100,000 – $150,000" },
-  { value: "150-200k", label: "$150,000 – $200,000" },
-  { value: "200k-plus", label: "$200,000+" },
+  { value: "250-300k", label: "$250,000 – $300,000" },
+  { value: "300-350k", label: "$300,000 – $350,000" },
+  { value: "350-400k", label: "$350,000 – $400,000" },
+  { value: "400k-plus", label: "$400,000+" },
 ];
 
 /**
@@ -135,14 +134,19 @@ export function ContactBand() {
 
       <div>
         <label className={label} htmlFor="contact-budget">
-          Budget{req}
+          Total project budget{req}
         </label>
+        <p id="contact-budget-help" className="-mt-0.5 mb-2 text-xs leading-relaxed text-muted">
+          The home, the land if you need it, and the site work (well, septic,
+          driveway, slab and power), all together.
+        </p>
         <div className="relative">
           <Icon.Dollar className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
           {/* Keyed so a rejected submission does not blank it — see quote-form. */}
           <select
             key={`budget-${was.budget ?? ""}`}
             id="contact-budget"
+            aria-describedby="contact-budget-help"
             name="budget"
             defaultValue={was.budget ?? ""}
             required

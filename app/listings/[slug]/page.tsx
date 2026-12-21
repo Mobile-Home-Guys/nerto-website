@@ -562,7 +562,7 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
               }
               lede={
                 listing.price === undefined
-                  ? `Pricing depends on the options, the delivery distance and the site work, so we quote it rather than post a number that turns out to be wrong. Call ${site.phone} or send the form and we will put real figures against this plan.`
+                  ? `A NERTO home is quoted as a whole project: the home, delivery and the set, and the site work (well, septic, driveway, slab and power), plus land if you need it. Those change from one piece of land to the next, so we quote it rather than post a number that turns out to be wrong. Call ${site.phone} or send the form and we will put real figures against this plan.`
                   : "Move the sliders. The land, the rate and the down payment move the month far more than the colour of the cabinets."
               }
             />

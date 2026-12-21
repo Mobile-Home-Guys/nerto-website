@@ -18,12 +18,11 @@ const BUYER_TYPES = [
 ];
 
 const BUDGETS = [
-  { value: "", label: "Budget *" },
-  { value: "under-50k", label: "Under $50,000" },
-  { value: "50-100k", label: "$50,000 – $100,000" },
-  { value: "100-150k", label: "$100,000 – $150,000" },
-  { value: "150-200k", label: "$150,000 – $200,000" },
-  { value: "200k-plus", label: "$200,000+" },
+  { value: "", label: "Total budget *" },
+  { value: "250-300k", label: "$250,000 – $300,000" },
+  { value: "300-350k", label: "$300,000 – $350,000" },
+  { value: "350-400k", label: "$350,000 – $400,000" },
+  { value: "400k-plus", label: "$400,000+" },
 ];
 
 /**
@@ -146,12 +145,20 @@ export function QuoteForm() {
             {err.landStatus && <p className="mt-1.5 text-xs text-white/80">{err.landStatus}</p>}
           </div>
 
+          {/* Said before the budget, not after it: people were picking a
+              figure for the house alone, and a NERTO home is quoted as the
+              whole project. */}
+          <p className="pt-1 text-xs leading-relaxed text-white/70">
+            Budget for the whole project: the home, the land if you need it,
+            and the site work (well, septic, driveway, slab and power).
+          </p>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <select
                 key={`budget-${was.budget ?? ""}`}
                 name="budget"
-                aria-label="Budget"
+                aria-label="Total project budget"
                 defaultValue={was.budget ?? ""}
                 required
                 aria-invalid={!!err.budget}
