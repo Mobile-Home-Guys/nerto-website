@@ -61,10 +61,10 @@ export function VisualizerView({
       className={cx("relative overflow-hidden bg-surface-2", className)}
       style={{ aspectRatio: `${width} / ${height}` }}
     >
-      {shown.map((src) => (
+      {shown.map((src, i) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          key={src}
+          key={`${i}:${src}`}
           src={src}
           alt=""
           className="absolute inset-0 h-full w-full"
