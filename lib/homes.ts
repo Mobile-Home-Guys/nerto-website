@@ -309,7 +309,49 @@ const feedBySlug = new Map((inventory?.listings ?? []).map((l) => [l.slug, l]));
 const overlay = (slug: string): InventoryListing | Partial<Listing> | undefined =>
   inventory ? feedBySlug.get(slug) : lotState[slug];
 
-const catalogueSlugs = new Set(catalogue.map((e) => e.slug));
+/**
+ * Plans NERTO orders that Atlantic's site does not publish, so the import
+ * never finds them. The facts are from Champion's literature plans for the
+ * Essentials line, which Jordan Cloutier sent on Dec 22, 2026; nothing else
+ * is claimed. No photograph or drawing of either is on the site yet.
+ */
+const unpublishedPlans: CatalogueEntry[] = [
+  {
+    slug: "essentials-1476h32120",
+    name: "Essentials 1476H32120",
+    builder: "Atlantic Homes",
+    construction: "manufactured",
+    series: "Essentials",
+    model: "1476H32120",
+    beds: 3,
+    baths: 2,
+    sqft: 1013,
+    sections: "single",
+    widthFt: 14,
+    lengthFt: 76,
+    dimensions: "13'4\" × 76'",
+    scenes: [{ kind: "exterior", caption: "Essentials 1476H32120 — front elevation" }],
+  },
+  {
+    slug: "essentials-2840h32024",
+    name: "Essentials 2840H32024",
+    builder: "Atlantic Homes",
+    construction: "manufactured",
+    series: "Essentials",
+    model: "2840H32024",
+    beds: 3,
+    baths: 2,
+    sqft: 1067,
+    sections: "double",
+    widthFt: 28,
+    lengthFt: 40,
+    dimensions: "26'8\" × 40'",
+    scenes: [{ kind: "exterior", caption: "Essentials 2840H32024 — front elevation" }],
+  },
+];
+
+const catalogueEntries = [...catalogue, ...unpublishedPlans];
+const catalogueSlugs = new Set(catalogueEntries.map((e) => e.slug));
 
 /**
  * The catalogue as the site sees it: the manufacturers' published facts, with
@@ -319,7 +361,7 @@ const catalogueSlugs = new Set(catalogue.map((e) => e.slug));
  * and sq ft.
  */
 export const listings: Listing[] = [
-  ...catalogue.map((entry): Listing => {
+  ...catalogueEntries.map((entry): Listing => {
     const { photos, ...over } = (overlay(entry.slug) ?? {}) as InventoryListing;
     return {
       ...entry,
