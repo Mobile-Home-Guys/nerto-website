@@ -171,8 +171,10 @@ export const pages: Record<OptionalPage, boolean> = {
   rentToOwn: true,
   /* The home designer at `/listings/<slug>/design`: Pine Grove plans only,
      drawn from Pine Grove's published options. Noindex and out of the
-     sitemap; `false` removes the link from every listing and redirects. */
-  homeDesigner: true,
+     sitemap; `false` removes the link from every listing and redirects
+     `/listings/<slug>/design` to the listing itself. Off for now (Dec 22,
+     2026): the code stays, and `true` brings it back. */
+  homeDesigner: false,
 };
 
 /**
