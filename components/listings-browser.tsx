@@ -160,7 +160,14 @@ function matches(l: Listing, f: Filters, except?: FacetId): boolean {
   if (l.price !== undefined && (l.price < f.min || l.price > f.max)) return false;
   const q = f.q.trim().toLowerCase();
   if (q) {
-    const hay = [l.name, l.series, l.model, l.tagline, l.style && styleLabels[l.style]]
+    const hay = [
+      l.name,
+      l.series,
+      l.model,
+      ...(l.planCodes ?? []),
+      l.tagline,
+      l.style && styleLabels[l.style],
+    ]
       .filter(Boolean)
       .join(" ")
       .toLowerCase();

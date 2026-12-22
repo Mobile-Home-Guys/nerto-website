@@ -57,6 +57,18 @@ for (const [, slug] of tourBlock.matchAll(/^\s*"?([A-Za-z0-9-]+)"?:/gm)) {
   }
 }
 
+/* `planCodes` — Champion's newer plan numbers. A key that matches nothing is a
+   number that has quietly stopped finding its home in a search. */
+const codeBlock = homes.match(/const planCodes[^=]*= \{([\s\S]*?)\n\};/)?.[1] ?? "";
+for (const [, slug] of codeBlock.matchAll(/^\s*"?([A-Za-z0-9-]+)"?:/gm)) {
+  if (!slugs.has(slug)) {
+    problems.push(
+      `lib/homes.ts: planCodes has "${slug}", which is not a plan in the catalogue. ` +
+        `The model code may have changed upstream — check the manufacturer's site.`,
+    );
+  }
+}
+
 /* A project pointing at a plan we no longer carry. */
 const projects = await read("lib/projects.ts");
 for (const [, slug] of projects.matchAll(/homeSlug: "([^"]+)"/g)) {

@@ -72,6 +72,13 @@ export type Listing = {
   series?: string;
   /** Manufacturer's model code. */
   model?: string;
+  /**
+   * Champion's newer plan numbers for this same floor plan, as NERTO's team
+   * and Champion's dealer paperwork write them (e.g. `2864H32047`). Atlantic
+   * still publishes several plans under their older codes, so without these a
+   * search for the number on NERTO's list finds nothing.
+   */
+  planCodes?: string[];
   /** Absent means the home is priced on enquiry; the UI says so. */
   price?: number;
   /** Optional pre-discount price; renders as a strikethrough. */
@@ -207,6 +214,25 @@ const tours: Record<string, string> = {
 };
 
 /**
+ * Champion's newer plan numbers, keyed by the slug of the Atlantic plan that
+ * publishes them.
+ *
+ * Atlantic still lists some Essentials plans under their older codes, but
+ * each of these pages carries Champion's drawings under the newer number:
+ * A26402's are 2860–2872H32047, F25401's include 1460H31030 and 1466H31030,
+ * A27601's is 2876H42243 and F26628's is 1466H22031. NERTO's team orders by
+ * the newer number (Dec 2026 list from Jordan), so these make the listing
+ * findable by it. Like `tours`, a key that matches no plan fails
+ * `npm run lint` (see `scripts/check-data.mjs`).
+ */
+const planCodes: Record<string, string[]> = {
+  "essentials-a26402": ["2860H32047", "2864H32047", "2868H32047", "2872H32047"],
+  "essentials-f25401": ["1460H31030", "1466H31030"],
+  "essentials-a27601": ["2876H42243"],
+  "essentials-f26628": ["1466H22031"],
+};
+
+/**
  * The Matterport model id inside a tour URL, whichever shape the URL is.
  *
  * Matterport hands out two, and both get pasted into this file: the share
@@ -301,6 +327,7 @@ export const listings: Listing[] = [
          override this from `lotState` or the feed. */
       status: "to-order",
       ...(tours[entry.slug] ? { tourUrl: tours[entry.slug] } : {}),
+      ...(planCodes[entry.slug] ? { planCodes: planCodes[entry.slug] } : {}),
       ...over,
       scenes: withFeedPhotos(entry.name, entry.scenes, photos),
     };
