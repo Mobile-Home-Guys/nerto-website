@@ -28,7 +28,7 @@ export const site = {
       the postal abbreviation because schema.org and the postal service want
       that one. */
   stateName: "Maine",
-  hours: "Mon–Sat, 8:30am–6pm · Closed Sunday",
+  hours: "Mon–Sat, 8:30am–5pm · Closed Sunday",
   /**
    * The same opening hours, day by day, for the table on `/address` and the
    * landing page's location band. It has to agree with `hours` above — the
@@ -39,12 +39,12 @@ export const site = {
    * a perfectly good answer for a lot that keeps the same hours all week.
    */
   hoursByDay: [
-    { day: "Monday", hours: "8:30 AM – 6:00 PM" },
-    { day: "Tuesday", hours: "8:30 AM – 6:00 PM" },
-    { day: "Wednesday", hours: "8:30 AM – 6:00 PM" },
-    { day: "Thursday", hours: "8:30 AM – 6:00 PM" },
-    { day: "Friday", hours: "8:30 AM – 6:00 PM" },
-    { day: "Saturday", hours: "8:30 AM – 6:00 PM" },
+    { day: "Monday", hours: "8:30 AM – 5:00 PM" },
+    { day: "Tuesday", hours: "8:30 AM – 5:00 PM" },
+    { day: "Wednesday", hours: "8:30 AM – 5:00 PM" },
+    { day: "Thursday", hours: "8:30 AM – 5:00 PM" },
+    { day: "Friday", hours: "8:30 AM – 5:00 PM" },
+    { day: "Saturday", hours: "8:30 AM – 5:00 PM" },
     { day: "Sunday", hours: "Closed" },
   ] as { day: string; hours: string }[] | undefined,
 } as const;

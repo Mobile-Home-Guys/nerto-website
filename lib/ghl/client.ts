@@ -177,6 +177,12 @@ export type GhlContact = {
    * one inbound, not two.
    */
   retag?: boolean;
+  /**
+   * Held as possible spam (`lib/spam.ts`): the contact and its note are
+   * kept, but it gets no default tags, no lead tag and no opportunity, so no
+   * workflow and no AI starts on it.
+   */
+  spam?: boolean;
 };
 
 /**
@@ -270,13 +276,13 @@ export async function upsertContact(contact: GhlContact): Promise<string | undef
 
   /* All of these are extras: a lead that landed but whose note failed is
      still a lead, so none of them is allowed to fail the submission. */
-  const tags = [...new Set([...(contact.tags ?? []), ...defaultTags()])];
+  const tags = [...new Set([...(contact.tags ?? []), ...(contact.spam ? [] : defaultTags())])];
   if (tags.length) {
     await addTags(contactId, tags).catch((err) =>
       console.error("[ghl] website tags failed", err),
     );
   }
-  if (contact.retag !== false) {
+  if (contact.retag !== false && !contact.spam) {
     await cycleLeadTag(contactId, body.new === true, created.tags ?? []).catch((err) =>
       console.error("[ghl] lead tag failed", err),
     );
@@ -286,9 +292,11 @@ export async function upsertContact(contact: GhlContact): Promise<string | undef
       console.error("[ghl] note failed", err),
     );
   }
-  await maybeOpenOpportunity(contactId, contact).catch((err) =>
-    console.error("[ghl] opportunity failed", err),
-  );
+  if (!contact.spam) {
+    await maybeOpenOpportunity(contactId, contact).catch((err) =>
+      console.error("[ghl] opportunity failed", err),
+    );
+  }
 
   return contactId;
 }

@@ -7,6 +7,7 @@
 import { FIELD_BY_ID, isBudgetRange, optionLabel } from "./fields";
 import { LEAD_FORM_LABEL, type SiteLead } from "./lead";
 import type { GhlContact, FieldValues } from "./client";
+import { SPAM_SOURCE, SPAM_TAG } from "../spam";
 
 /** Values GHL shows in a dropdown are labels, so slugs are translated. */
 const label = (fieldId: string, value?: string) =>
@@ -81,7 +82,14 @@ export function fieldValues(lead: SiteLead): FieldValues {
  * came from.
  */
 function noteBody(lead: SiteLead, values: FieldValues): string {
-  const lines: string[] = [`Website lead — ${LEAD_FORM_LABEL[lead.form]}`, ""];
+  const lines: string[] = lead.spamReasons?.length
+    ? [
+        `Held as possible spam — ${LEAD_FORM_LABEL[lead.form]}`,
+        `Not sent to the AI or the pipeline. Why: ${lead.spamReasons.join("; ")}.`,
+        `If this is a real buyer, remove the ${SPAM_TAG} tag and add the website lead tag.`,
+        "",
+      ]
+    : [`Website lead — ${LEAD_FORM_LABEL[lead.form]}`, ""];
   const row = (k: string, v?: string) => {
     if (v) lines.push(`${k}: ${v}`);
   };
@@ -117,24 +125,31 @@ function noteBody(lead: SiteLead, values: FieldValues): string {
   return lines.join("\n");
 }
 
-/** Tags: one that says it came off the website, one that says which form. */
+/**
+ * Tags: one that says it came off the website, one that says which form.
+ * Possible spam gets only its own tag, so nothing keyed on the website tags
+ * (lead lists, workflows) picks it up.
+ */
 function tags(lead: SiteLead): string[] {
+  if (lead.spamReasons?.length) return [SPAM_TAG];
   return ["website", `website-${lead.form}`, ...(lead.tags ?? [])];
 }
 
 export function mapLead(lead: SiteLead): GhlContact {
   const values = fieldValues(lead);
+  const spam = !!lead.spamReasons?.length;
   return {
+    spam,
     name: lead.name,
     email: lead.email,
     phone: lead.phone,
-    source: `Website — ${LEAD_FORM_LABEL[lead.form]}`,
+    source: spam ? SPAM_SOURCE : `Website — ${LEAD_FORM_LABEL[lead.form]}`,
     tags: tags(lead),
     fields: values,
     note: noteBody(lead, values),
     opportunityName: lead.homeName
       ? `${lead.name} — ${lead.homeName}`
       : `${lead.name} — ${LEAD_FORM_LABEL[lead.form]}`,
-    retag: lead.retag,
+    retag: spam ? false : lead.retag,
   };
 }

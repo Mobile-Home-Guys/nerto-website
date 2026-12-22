@@ -73,6 +73,28 @@ without it. That is deliberate: a missing field never costs a lead.
   `chat-embed.ts` parses out the `src` and the `data-*` attributes, refuses
   any host but `leadconnectorhq.com` over HTTPS, and drops everything else.
 
+## Spam
+
+`lib/spam.ts` screens every form submission after validation and before
+`submitLead`. The hidden `company` honeypot still drops bots outright. Beyond
+it, points are scored: a placeholder phone (1000000000, 555-01xx, no real area
+code), a form sent within 2.5 s of appearing (`elapsedMs`, written by
+`components/lead-context.tsx`), a link in the message, a message that greets
+the website ("Hi http://…"), and one point per vendor-pitch phrase (SEO,
+rankings, audit, GMB, "we help businesses", Google Meet…). Two points holds
+the lead as possible spam.
+
+Held is not dropped. The contact still reaches GHL with its note, which opens
+with why it was held, but with source `Possible spam (website form)`, only the
+`possible-spam` tag, no lead tag (so no workflow and no AI), no default tags,
+no opportunity, no Meta Lead, no tour notice, and no thank-you page (so no ad
+conversion). The visitor sees the ordinary thanks. To release a real buyer,
+remove `possible-spam` and add the lead tag in GHL. `SPAM_FILTER=off` turns the
+whole thing off.
+
+Tune by editing the `PITCH` list, never by lowering `THRESHOLD`: one buyer
+phrase ("can we do a quick call?") must never be enough on its own.
+
 ## The lead tag
 
 Every submission cycles `GHL_LEAD_TAG` (default `MHG_WEBSITE_LEAD`) on the

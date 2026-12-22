@@ -39,6 +39,8 @@ import {
 import { photoFor } from "@/lib/photos";
 import { site } from "@/lib/site";
 import { breadcrumbJsonLd, homeTypeWords, jsonLdScript } from "@/lib/seo";
+import { pages } from "@/lib/page-config";
+import { planSpec } from "@/lib/customiser/plan";
 
 export function generateStaticParams() {
   return listings.map((l) => ({ slug: l.slug }));
@@ -103,6 +105,7 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
   const customizable = !!customizerFor(listing.slug);
   const related = relatedListings(listing);
   const perSqFt = listing.price === undefined ? undefined : listing.price / listing.sqft;
+  const designable = pages.homeDesigner && !!planSpec(listing);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -379,6 +382,21 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
               </div>
             )}
 
+            {/* The home designer — Pine Grove plans only. */}
+            {designable && (
+              <div className="mt-16 rounded-card border border-line bg-surface p-6 sm:p-8">
+                <Eyebrow index={index()}>Design it</Eyebrow>
+                <h2 className="mt-5 font-display text-title text-ink">Choose the outside and the kitchen</h2>
+                <p className="mt-4 max-w-xl leading-relaxed text-muted">
+                  Siding, roof, shutters, door, cabinets, countertops and floors — {listing.builder}&rsquo;s own
+                  options, drawn on this plan as you pick them, standard and optional marked apart.
+                </p>
+                <ButtonLink href={`/listings/${listing.slug}/design`} className="mt-6">
+                  Open the home designer
+                </ButtonLink>
+              </div>
+            )}
+
             {/* Floor plan */}
             {plan && (
             <div className="mt-16" id="floor-plan">
@@ -560,7 +578,7 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
               }
               lede={
                 listing.price === undefined
-                  ? `Pricing depends on the options, the delivery distance and the site work, so we quote it rather than post a number that turns out to be wrong. Call ${site.phone} or send the form and we will put real figures against this plan.`
+                  ? `A NERTO home is quoted as a whole project: the home, delivery and the set, and the site work (well, septic, driveway, slab and power), plus land if you need it. Those change from one piece of land to the next, so we quote it rather than post a number that turns out to be wrong. Call ${site.phone} or send the form and we will put real figures against this plan.`
                   : "Move the sliders. The land, the rate and the down payment move the month far more than the colour of the cabinets."
               }
             />

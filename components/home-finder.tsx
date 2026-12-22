@@ -59,7 +59,7 @@ const QUESTIONS: {
   {
     key: "budget",
     label: "What are you working with?",
-    help: "Price of the home only. Land, site work and utilities are quoted separately, and we will not pretend otherwise.",
+    help: "Price of the home only. The full project also covers the site work, well, septic and power, plus land if you need it, and we quote that with you.",
     options: [
       { value: "80000", label: `Under ${money(80000)}` },
       { value: "140000", label: `Up to ${money(140000)}` },

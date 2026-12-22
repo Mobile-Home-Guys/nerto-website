@@ -31,8 +31,13 @@ import { sendMetaLead } from "../meta-capi";
  * Conversions API (`lib/meta-capi.ts`, off until its variables are set).
  */
 export async function submitLead(lead: SiteLead): Promise<LeadResult> {
+  if (lead.spamReasons?.length) {
+    console.warn(`[lead] held as possible spam (${lead.form}): ${lead.spamReasons.join("; ")}`);
+  }
   const result = await deliverLead(lead);
-  if (result.ok) await sendMetaLead(lead, result.contactId);
+  /* Possible spam never reaches Meta: a pitch counted as a Lead would teach
+     the ads to find more of them. */
+  if (result.ok && !lead.spamReasons?.length) await sendMetaLead(lead, result.contactId);
   return result;
 }
 

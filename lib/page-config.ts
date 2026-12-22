@@ -121,7 +121,8 @@ export type OptionalPage =
   | "address"
   | "events"
   | "maineHousing"
-  | "rentToOwn";
+  | "rentToOwn"
+  | "homeDesigner";
 
 /**
  * Standalone routes. A `false` here makes the route redirect to `/` and drops
@@ -168,6 +169,12 @@ export const pages: Record<OptionalPage, boolean> = {
      no, and the real routes to owning one. Also where the old site's
      /storage-sheds and /house-barns now land. */
   rentToOwn: true,
+  /* The home designer at `/listings/<slug>/design`: Pine Grove plans only,
+     drawn from Pine Grove's published options. Noindex and out of the
+     sitemap; `false` removes the link from every listing and redirects
+     `/listings/<slug>/design` to the listing itself. Off for now (Dec 22,
+     2026): the code stays, and `true` brings it back. */
+  homeDesigner: false,
 };
 
 /**

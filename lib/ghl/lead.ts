@@ -15,6 +15,7 @@ export const LEAD_FORMS = [
   "mainehousing-page",
   "land-deals-map",
   "walkthrough-request",
+  "home-design",
   "chat-widget",
   "home-customizer",
   "customizer-save",
@@ -30,6 +31,7 @@ export const LEAD_FORM_LABEL: Record<LeadForm, string> = {
   "mainehousing-page": "MaineHousing financing page",
   "land-deals-map": "Land map pre-approval",
   "walkthrough-request": "Walkthrough request",
+  "home-design": "Home designer",
   "chat-widget": "Chat widget",
   "home-customizer": "Home customizer",
   "customizer-save": "Home customizer (saved build)",
@@ -98,6 +100,12 @@ export type SiteLead = {
    * one inbound.
    */
   retag?: boolean;
+  /**
+   * Why `lib/spam.ts` held this lead as possible spam. Set, and the lead
+   * still reaches the CRM with its note, but under its own source and tag and
+   * with no lead tag, opportunity or Meta event. Absent for a real lead.
+   */
+  spamReasons?: string[];
 };
 
 export type LeadResult = {
