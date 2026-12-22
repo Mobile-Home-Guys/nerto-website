@@ -6,42 +6,13 @@
  * sale. The app does the GHL work with its own token, so this site's key
  * needs no opportunity access.
  *
- *   GHL_RELAY_URL   Optional. The AI app's site relay for this dealer,
- *                   https://ai.mhgbrain.com/api/site-relay/<tenantId>.
- *                   Defaults to this dealer's. "off" switches the notice off.
- *
- * Auth: this deployment's own short-lived Vercel OIDC token, no secret to
- * store. Only the production deployment is accepted by the app.
+ * The relay URL and its credential are in `lib/relay.ts` (GHL_RELAY_URL,
+ * "off" switches the notice off).
  *
  * Never throws and never fails the visitor's submission: a failure is logged.
  */
 
-const DEFAULT_RELAY = "https://ai.mhgbrain.com/api/site-relay/44eb8844-519a-4ec7-b0e5-66a6a8a6d0b8";
-
-const clean = (v?: string | null) => v?.trim() || undefined;
-
-function relayUrl(): string | undefined {
-  const env = clean(process.env.GHL_RELAY_URL);
-  if (env?.toLowerCase() === "off") return undefined;
-  return (env ?? DEFAULT_RELAY).replace(/\/+$/, "");
-}
-
-/** This request's Vercel OIDC token (request context, then headers, then env). */
-async function oidcToken(): Promise<string | undefined> {
-  const ctx = (globalThis as Record<symbol, { get?: () => { headers?: Record<string, string> } } | undefined>)[
-    Symbol.for("@vercel/request-context")
-  ];
-  const fromContext = clean(ctx?.get?.()?.headers?.["x-vercel-oidc-token"]);
-  if (fromContext) return fromContext;
-  try {
-    const { headers } = await import("next/headers");
-    const fromHeaders = clean((await headers()).get("x-vercel-oidc-token"));
-    if (fromHeaders) return fromHeaders;
-  } catch {
-    /* outside a request */
-  }
-  return clean(process.env.VERCEL_OIDC_TOKEN);
-}
+import { clean, oidcToken, relayUrl } from "./relay";
 
 export type TourKind = "request" | "booking";
 
