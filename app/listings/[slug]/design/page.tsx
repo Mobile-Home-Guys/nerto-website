@@ -25,8 +25,9 @@ export async function generateMetadata(props: PageProps<"/listings/[slug]/design
 }
 
 export default async function DesignPage(props: PageProps<"/listings/[slug]/design">) {
-  if (!pages.homeDesigner) redirect("/");
   const { slug } = await props.params;
+  /* Switched off: send an old design link to the plan it was for. */
+  if (!pages.homeDesigner) redirect(getListing(slug) ? `/listings/${slug}` : "/listings");
   const listing = getListing(slug);
   if (!listing) notFound();
   const spec = planSpec(listing);
