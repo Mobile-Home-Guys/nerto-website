@@ -464,6 +464,9 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
                 <h2 className="eyebrow">Specification</h2>
                 <dl className="mt-5">
                   {listing.model && <SpecRow label="Model" value={listing.model} />}
+                  {listing.planCodes?.length ? (
+                    <SpecRow label="Champion plan" value={listing.planCodes.join(", ")} />
+                  ) : null}
                   {listing.series && <SpecRow label="Series" value={listing.series} />}
                   {listing.sections && (
                     <SpecRow label="Sections" value={sectionLabels[listing.sections]} />
