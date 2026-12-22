@@ -1125,6 +1125,19 @@ export function HomeCustomizer({
           </button>
         )}
 
+        {/* Homes with no cut-outs: a pick changes only the sample card, so the way to see it on the
+            home sits on the photo itself, where a phone shows it, not below the swatches. */}
+        {aiUseful && status === "ready" && !showAi && aiShot?.status !== "loading" && (
+          <button
+            type="button"
+            onClick={aiShot?.status === "ready" ? () => setOriginal(false) : makeAiShot}
+            className="absolute bottom-12 right-3 z-10 flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2.5 font-sans text-[0.8125rem] font-bold text-[#0f172a] shadow-lg transition-colors hover:bg-[#f1f5f9]"
+          >
+            <Icon.Roller className="size-4" />
+            {aiShot?.status === "ready" ? "Show my preview" : aiShot?.status === "error" ? "Try the preview again" : "See it on this home"}
+          </button>
+        )}
+
         {roomKeys.length > 1 && (
           <>
             <button
