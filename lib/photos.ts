@@ -104,8 +104,7 @@ export const photos: Record<string, string> = {
   "page/about-team-6": "/photos/team/travis-turner.webp",
   "page/about-team-7": "/photos/team/orion-poulin.webp",
   "page/about-team-8": "/photos/team/sandra-carpenter.webp",
-  /* page/about-team-9 is Jessica Reynolds: no portrait sent yet, so her card
-     shows the empty plate until one arrives. */
+  "page/about-team-9": "/photos/team/jessica-reynolds.webp",
   "page/about-team-10": "https://assets.cdn.filesafe.space/jGfa0Gfp5vn6zVQa95tj/media/6adf9060d542268bb4476b69.jpeg",
   "page/about-team-11": "https://assets.cdn.filesafe.space/jGfa0Gfp5vn6zVQa95tj/media/6adf90603f25b52a5e76b595.jpeg",
   "page/about-team-12": "https://assets.cdn.filesafe.space/jGfa0Gfp5vn6zVQa95tj/media/6adf9060f0438c2e5e05c475.jpeg",
