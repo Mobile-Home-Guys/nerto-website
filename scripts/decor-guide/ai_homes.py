@@ -2,16 +2,9 @@
 import sys, re, json
 from pathlib import Path
 from PIL import Image
-repo = Path(sys.argv[1])
+repo = Path(sys.argv[1]); slugs = sys.argv[2].split(',')
 photos = dict(re.findall(r'"([^"]+)":\s*"([^"]+)"', (repo / 'lib/photos.generated.ts').read_text()))
 cat = (repo / 'lib/catalogue.generated.ts').read_text()
-if sys.argv[2] == 'all':
-    # Every listed home with a site photograph, except those cut out by hand (regions.generated.ts).
-    masked = set(re.findall(r'^  "([a-z0-9-]+)": \{', (repo / 'lib/customizer/regions.generated.ts').read_text(), re.M))
-    shot = {k.rsplit('/', 1)[0] for k in photos}
-    slugs = [s for s in re.findall(r'slug: "([^"]+)"', cat) if s in shot and s not in masked]
-else:
-    slugs = sys.argv[2].split(',')
 ORDER = ['exterior', 'porch', 'kitchen', 'living', 'bath', 'bedroom']
 out = {}
 for slug in slugs:
