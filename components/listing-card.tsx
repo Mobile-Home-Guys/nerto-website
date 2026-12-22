@@ -3,6 +3,7 @@ import { ViewTransition } from "react";
 import { Scene } from "./artwork/scene";
 import { SaveButton } from "./saved-homes";
 import { Badge, cx, Icon } from "./ui";
+import { aiRooms } from "@/lib/customizer/ai-homes.generated";
 import { designableRooms } from "@/lib/customizer/designable.generated";
 import { bareName } from "@/lib/customizer/journey";
 import { money, num, priceText } from "@/lib/format";
@@ -208,7 +209,7 @@ export function ListingCard({
 
         <DesignButton listing={listing} className="mb-4 mt-auto" />
 
-        <div className={cx("flex items-center justify-between gap-4 border-t border-line pt-4", !designableRooms[listing.slug] && "mt-auto")}>
+        <div className={cx("flex items-center justify-between gap-4 border-t border-line pt-4", !(designableRooms[listing.slug] ?? aiRooms[listing.slug]) && "mt-auto")}>
           <span className="flex items-center gap-1.5 text-[0.8rem] text-muted">
             <Icon.Pin className="size-3.5" />
             {placementLine(listing, community)}
@@ -238,7 +239,7 @@ export function ListingCard({
  * designer rather than the listing.
  */
 export function DesignButton({ listing, className }: { listing: Listing; className?: string }) {
-  const rooms = designableRooms[listing.slug];
+  const rooms = designableRooms[listing.slug] ?? aiRooms[listing.slug];
   if (!rooms) return null;
   return (
     <Link

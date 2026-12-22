@@ -1,3 +1,4 @@
+import { PINE_GROVE, PLEASANT_VALLEY } from "./guide.generated";
 import type { OptionChoice } from "./options";
 import type { Material } from "./types";
 
@@ -20,8 +21,15 @@ import type { Material } from "./types";
  * `photographed`: Atlantic does not say which finishes its photographs
  * show, so every photo's own finish reads "As photographed".
  *
- * Atlantic's Options Guide (the second PDF) is not read yet, so `options`
- * is empty and the Options step is skipped.
+ * Atlantic's Options Guide (the second PDF) is not read yet; the one
+ * option is the guide's own "Interior wall accents" page.
+ *
+ * Pine Grove and Pleasant Valley come from NERTO's Decor & Options Guide
+ * (December 2026, from pinegrovehomes.com and
+ * pleasantvalleymodularhomes.com), read into `./guide.generated.ts` by
+ * `scripts/import-decor-guide.py`: every finish and option there under the
+ * guide's own name and picture, marked Standard, Optional, Premium or
+ * Upgrade exactly as the guide marks it.
  */
 
 export type FactoryFinish = {
@@ -47,6 +55,10 @@ export type FactoryFinish = {
   /** Only on multi-section homes. */
   multiSectionOnly?: boolean;
   cladding?: "smart-panel" | "vinyl";
+  /** For a cabinet finish: the door the guide pictures it as. */
+  door?: { style: string; image: string };
+  /** A limit the guide prints beside the finish ("Accent walls only"). */
+  note?: string;
 };
 
 export type SheetChoice = OptionChoice & { sheetPrice?: number };
@@ -175,11 +187,28 @@ export const ATLANTIC: FactoryLine = {
       ],
     },
   },
+  options: [
+    {
+      id: "accent-walls",
+      label: "Interior wall accent",
+      room: "rooms",
+      multi: false,
+      note: "Atlantic's interior wall accents, as its décor guide pictures them.",
+      choices: [
+        { id: "destin-white", label: "Destin White", image: "/customizer/swatches/atlantic/accent-destin-white.webp" },
+        { id: "pine-lap", label: "Pine Lap", image: "/customizer/swatches/atlantic/accent-pine-lap.webp" },
+        { id: "thompson", label: "Thompson", image: "/customizer/swatches/atlantic/accent-thompson.webp" },
+        { id: "barnwood", label: "Barnwood", image: "/customizer/swatches/atlantic/accent-barnwood.webp" },
+      ],
+    },
+  ],
 };
 
 /** The décor guide behind each home that has one, by the manufacturer the catalogue records. */
 const BY_BUILDER: Record<string, FactoryLine> = {
   "Atlantic Homes": ATLANTIC,
+  "Pine Grove Homes": PINE_GROVE,
+  "Pleasant Valley Homes": PLEASANT_VALLEY,
 };
 
 export function factoryLineFor(listing: { slug: string; builder?: string }): FactoryLine | undefined {

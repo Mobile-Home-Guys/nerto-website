@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { HomeCustomizer } from "@/components/home-customizer";
 import { Container, Icon } from "@/components/ui";
 import { customizerFor, customizerSlugs, materialsFor } from "@/lib/customizer";
+import { aiPreviewOn } from "@/lib/customizer/ai";
 import { factoryLineFor } from "@/lib/customizer/factory";
 import { bareName } from "@/lib/customizer/journey";
 import { optionGroupsFor } from "@/lib/customizer/options";
@@ -73,6 +74,7 @@ export default async function CustomizePage(props: PageProps<"/listings/[slug]/c
           groups={groups}
           options={optionGroupsFor(listing)}
           basePrice={listing.price}
+          ai={aiPreviewOn()}
         />
       </Container>
     </>

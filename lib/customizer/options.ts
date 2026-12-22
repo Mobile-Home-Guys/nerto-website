@@ -24,6 +24,12 @@ export type OptionChoice = {
   excludes?: string[];
   /** "group:choice" pairs this choice needs. */
   requires?: string[];
+  /** The manufacturer's own picture of it, as a path under `public/` (cropped from the decor guide). */
+  image?: string;
+  /** The guide's own mark when it is not plain standard: "Premium I", "Optional". */
+  tag?: string;
+  /** What the guide says it includes, in its words. */
+  detail?: string;
 };
 
 export type OptionGroup = {

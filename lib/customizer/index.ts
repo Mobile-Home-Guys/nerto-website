@@ -1,6 +1,7 @@
 import { doorFor } from "./doors";
 import type { FactoryLine } from "./factory";
 import { buyerPrice } from "./options";
+import { aiHomes } from "./ai-homes.generated";
 import { customizerRegions } from "./regions.generated";
 import type { CustomizerPhotos, Finish, Material, MaterialGroup } from "./types";
 
@@ -250,10 +251,43 @@ export const MATERIALS: MaterialGroup[] = [
 
 /** The photographs and masks for one home, or undefined if it has none. */
 export function customizerFor(slug: string): CustomizerPhotos | undefined {
-  return customizerRegions[slug];
+  return customizerRegions[slug] ?? aiHomes[slug];
 }
 
-export const customizerSlugs = (): string[] => Object.keys(customizerRegions);
+/** Every home with a designer: the cut-out ones first, then the ones whose picks are previewed with AI. */
+export const customizerSlugs = (): string[] => [...new Set([...Object.keys(customizerRegions), ...Object.keys(aiHomes)])];
+
+/** True when a home's photographs carry no cut-outs, so its picks are previewed with AI rather than recoloured. */
+export const previewsWithAi = (slug: string): boolean => !customizerRegions[slug] && !!aiHomes[slug];
+
+/**
+ * Which photograph shows a surface when no cut-out says so: the scenes a
+ * buyer would look at it in, best first. The AI preview repaints the
+ * photograph with the picks of its own scene only.
+ */
+export const SCENES_FOR: Record<Material, string[]> = {
+  siding: ["exterior", "porch"],
+  accent: ["exterior", "porch"],
+  trim: ["exterior", "porch"],
+  shutters: ["exterior", "porch"],
+  door: ["exterior", "porch"],
+  roof: ["exterior", "porch"],
+  skirting: ["exterior", "porch"],
+  cabinets: ["kitchen"],
+  island: ["kitchen"],
+  counters: ["kitchen"],
+  backsplash: ["kitchen"],
+  vanity: ["bath"],
+  vanitytop: ["bath"],
+  bathwalls: ["bath"],
+  shower: ["bath"],
+  carpet: ["living", "bedroom"],
+  flooring: ["kitchen", "living", "bath"],
+  walls: ["living", "bedroom", "kitchen"],
+};
+
+/** The scene a photograph key names: `bedroom-2` is a bedroom. */
+export const sceneOf = (key: string) => key.replace(/-\d+$/, "");
 
 /**
  * The material groups a home's photographs can actually show. With the
@@ -271,6 +305,10 @@ export function materialsFor(
   const present = new Set<Material>();
   for (const p of Object.values(photos))
     for (const m of Object.keys(p.regions) as Material[]) present.add(m);
+  /* With a manufacturer's guide, every surface it lists is asked, even one
+     no photograph is cut out for: the buyer sees the guide's own picture,
+     and the AI preview (or the sales center) shows it on the home. */
+  if (line) for (const m of Object.keys(line.materials) as Material[]) present.add(m);
   const cladding = Object.values(photos).find((p) => p.cladding)?.cladding;
   return MATERIALS.filter((g) => present.has(g.material)).flatMap((g) => {
     if (!line) return [g];
@@ -291,11 +329,11 @@ export function materialsFor(
         color: x.color,
         source: "factory",
         tag: x.tag,
-        product: x.product,
+        product: x.note ? [x.product, x.note.toLowerCase()].filter(Boolean).join(", ") : x.product,
         code: x.code,
         implies: x.implies,
         swatch: x.swatch,
-        door: cabinetDoor(g.material, x.id),
+        door: x.door ?? cabinetDoor(g.material, x.id),
         price: buyerPrice(x.sheetPrice ?? x.price),
         goesWith: x.goesWith,
       }));

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { startTransition, useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sendBuild } from "@/app/listings/[slug]/customize/actions";
-import { keepPackages, type CustomizerPhotos, type Material, type MaterialGroup } from "@/lib/customizer";
+import { keepPackages, sceneOf, SCENES_FOR, type CustomizerPhotos, type Material, type MaterialGroup } from "@/lib/customizer";
 import type { Finish, Layer } from "@/lib/customizer/types";
 import {
   asksCounty,
@@ -239,10 +239,19 @@ const ASK: Record<Material, { title: string; help?: string; name: string }> = {
   walls: { title: "Pick the walls", help: "The wall covering throughout the home.", name: "Walls" },
 };
 
+/** The option screens, one per room, in the order a buyer walks the house. */
+const OPTION_ROOMS: { room: string; title: string }[] = [
+  { room: "exterior", title: "Outside options" },
+  { room: "kitchen", title: "Kitchen options" },
+  { room: "baths", title: "Bathroom options" },
+  { room: "rooms", title: "Rooms, lights and built-ins" },
+  { room: "site", title: "Site options" },
+];
+
 /** One screen of the designer. */
 type Screen =
   | { kind: "design"; id: string; group: MaterialGroup }
-  | { kind: "option"; id: string; option: OptionGroup }
+  | { kind: "options"; id: string; room: string; title: string; groups: OptionGroup[] }
   | { kind: "review"; id: string }
   | { kind: "contact"; id: string };
 
@@ -256,6 +265,7 @@ export function HomeCustomizer({
   groups,
   options,
   basePrice,
+  ai = false,
 }: {
   slug: string;
   name: string;
@@ -264,6 +274,8 @@ export function HomeCustomizer({
   /** Factory and dealer options for this plan, from `optionGroupsFor`. */
   options: OptionGroup[];
   basePrice?: number;
+  /** Whether the server can repaint a photograph with AI (`lib/customizer/ai.ts`). */
+  ai?: boolean;
 }) {
   const photoKeys = useMemo(() => Object.keys(photos), [photos]);
   const [active, setActive] = useState(photoKeys[0]);
@@ -468,7 +480,11 @@ export function HomeCustomizer({
   const screens: Screen[] = useMemo(
     () => [
       ...designGroups.map((g): Screen => ({ kind: "design", id: `d:${g.material}`, group: g })),
-      ...openOptions.map((o): Screen => ({ kind: "option", id: `o:${o.id}`, option: o })),
+      /* The options a room has, on one screen per room, in the order a buyer walks the house. */
+      ...OPTION_ROOMS.flatMap(({ room, title }): Screen[] => {
+        const inRoom = openOptions.filter((o) => o.room === room);
+        return inRoom.length ? [{ kind: "options", id: `o:${room}`, room, title, groups: inRoom }] : [];
+      }),
       { kind: "review", id: "review" },
       { kind: "contact", id: "contact" },
     ],
@@ -785,10 +801,17 @@ export function HomeCustomizer({
     setActive(key);
   }
 
-  /** The photograph that shows a material: this one if it can, else the first that does. */
+  /** The photograph that shows a material: this one if it can, else the first that does, else the first of its room. */
   function photoFor(material: Material) {
     if (photos[active].regions[material]) return active;
-    return photoKeys.find((k) => photos[k].regions[material]) ?? active;
+    const cut = photoKeys.find((k) => photos[k].regions[material]);
+    if (cut) return cut;
+    for (const scene of SCENES_FOR[material]) {
+      if (sceneOf(active) === scene) return active;
+      const k = photoKeys.find((x) => sceneOf(x) === scene);
+      if (k) return k;
+    }
+    return active;
   }
 
   const panelRef = useRef<HTMLDivElement>(null);
@@ -878,15 +901,65 @@ export function HomeCustomizer({
   const changed = groups.filter((g) => finishOf(g).id !== "as-built");
   const activePhoto = photos[active];
 
+  /* ── The AI preview ───────────────────────────────────────────────
+     For a surface no cut-out shows, the server can repaint the photograph
+     with every pick of its room (`app/api/customizer/render`). One render
+     per photograph and set of picks, kept for the visit. */
+  const [aiShots, setAiShots] = useState<Record<string, { status: "loading" | "ready" | "error"; url?: string; error?: string }>>({});
+  const aiPicksFor = (key: string) =>
+    Object.fromEntries(
+      groups
+        .filter((g) => SCENES_FOR[g.material].includes(sceneOf(key)) && finishOf(g).id !== "as-built")
+        .map((g) => [g.material, finishOf(g).id]),
+    ) as Partial<Record<Material, string>>;
+  const aiPicks = aiPicksFor(active);
+  const aiKey = `${active}|${JSON.stringify(aiPicks)}`;
+  const aiShot = aiShots[aiKey];
+  /* Worth offering when a pick of this room is one the photo's own cut-outs cannot show. */
+  const aiUseful = ai && Object.keys(aiPicks).some((m) => !activePhoto.regions[m as Material]);
+  async function makeAiShot() {
+    const key = aiKey;
+    if (aiShots[key]?.status === "loading" || aiShots[key]?.status === "ready") return;
+    setAiShots((s) => ({ ...s, [key]: { status: "loading" } }));
+    try {
+      const res = await fetch("/api/customizer/render", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ home: slug, photo: active, picks: aiPicks }),
+      });
+      if (!res.ok) {
+        const err = ((await res.json().catch(() => ({}))) as { error?: string }).error;
+        throw new Error(
+          err === "limit"
+            ? "That's the most previews for now. Your picks are saved, and the sales center can show you the real samples."
+            : err === "busy"
+              ? "The preview is busy right now. Try again in a little while."
+              : "The preview didn't work this time. Try again.",
+        );
+      }
+      const url = URL.createObjectURL(await res.blob());
+      setAiShots((s) => ({ ...s, [key]: { status: "ready", url } }));
+      setOriginal(false);
+    } catch (e) {
+      setAiShots((s) => ({ ...s, [key]: { status: "error", error: e instanceof Error ? e.message : "The preview didn't work." } }));
+    }
+  }
+  const showAi = aiShot?.status === "ready" && !original;
+
   /* The photos this screen can show: for a surface, the ones it is in. */
-  const roomKeys = focus ? photoKeys.filter((k) => photos[k].regions[focus]) : photoKeys;
+  const shows = (k: string, m: Material) => Boolean(photos[k].regions[m]) || SCENES_FOR[m].includes(sceneOf(k));
+  const roomKeys = focus && photoKeys.some((k) => shows(k, focus)) ? photoKeys.filter((k) => shows(k, focus)) : photoKeys;
   const roomAt = Math.max(0, roomKeys.indexOf(active));
   const flip = (d: number) => show(roomKeys[(roomAt + d + roomKeys.length) % roomKeys.length]);
   const group = screen.kind === "design" ? screen.group : undefined;
   const current = group ? finishOf(group) : undefined;
   /* A pick the photo cannot show (carpet over a plank floor, a finish with no published colour) is said so on the photo. */
-  const unseen =
-    group && current && current.id !== "as-built" && !current.color && !activePhoto.regions[group.material]?.layers?.[current.id]
+  const offPhoto = Boolean(group && current && current.id !== "as-built" && !activePhoto.regions[group.material] && !showAi);
+  const unseen = offPhoto
+    ? aiUseful
+      ? null
+      : `This photo can't show the ${ASK[group!.material].name.toLowerCase()} yet. Your pick is saved with your design.`
+    : group && current && current.id !== "as-built" && !current.color && !activePhoto.regions[group.material]?.layers?.[current.id]
       ? current.product === "Carpet"
         ? "Carpet can't be shown on this photo. It's saved with your design."
         : `${current.label} can't be shown on the photo yet. It's saved with your design.`
@@ -916,7 +989,7 @@ export function HomeCustomizer({
   useEffect(() => {
     makePicture.current = makeBuildImage;
   });
-  const pastDesign = screen.kind !== "design" && screen.kind !== "option";
+  const pastDesign = screen.kind !== "design" && screen.kind !== "options";
   useEffect(() => {
     if (!ready || storeMode || !pastDesign) return;
     let gone = false;
@@ -1012,17 +1085,33 @@ export function HomeCustomizer({
           <canvas ref={prevRef} aria-hidden className="pointer-events-none absolute inset-0 size-full object-cover" style={{ opacity: 0 }} />
           {/* The surface in question, lit up: everything else dimmed for a moment. */}
           <canvas ref={spotRef} aria-hidden className="pointer-events-none absolute inset-0 size-full object-cover" style={{ opacity: 0 }} />
+          {showAi && (
+            /* eslint-disable-next-line @next/next/no-img-element -- a one-off render made for this visitor */
+            <img src={aiShot!.url} alt={`${name}, ${activePhoto.caption.toLowerCase()}, with your picks (AI preview)`} className="pointer-events-none absolute inset-0 size-full object-cover" />
+          )}
+          {/* A pick the photo cannot show: the guide's own sample, held up to the photo like a sample card. */}
+          {offPhoto && current?.swatch && (
+            <span className="pointer-events-none absolute bottom-12 left-3 flex items-center gap-2 rounded-lg bg-white/95 p-1.5 pr-3 shadow-lg">
+              {/* eslint-disable-next-line @next/next/no-img-element -- the manufacturer's swatch */}
+              <img src={current.swatch} alt="" className="size-14 rounded object-cover" />
+              <span className="max-w-[9rem] font-sans text-[0.75rem] font-bold leading-tight text-[#0f172a]">{current.label}</span>
+            </span>
+          )}
         </PhotoStage>
 
         {status !== "ready" ? (
           <Badge className="left-3 top-3">{status === "error" ? "This photo didn't load. Refresh the page to try again." : "Loading the photo…"}</Badge>
         ) : original ? (
           <Badge className="left-3 top-3">The original photo</Badge>
+        ) : showAi ? (
+          <Badge className="left-3 top-3 max-w-[62%]">AI preview of your picks. Colors are close, not exact.</Badge>
+        ) : aiShot?.status === "loading" ? (
+          <Badge className="left-3 top-3">Making your preview… this takes about half a minute.</Badge>
         ) : (
           unseen && <Badge className="left-3 top-3 max-w-[62%]">{unseen}</Badge>
         )}
 
-        {big && !sent && changed.length > 0 && (
+        {big && !sent && (changed.length > 0 || showAi) && (
           <button
             type="button"
             aria-pressed={original}
@@ -1109,29 +1198,26 @@ export function HomeCustomizer({
             </h2>
             <p className={HELP}>
               {ASK[group.material].help ?? group.factory?.note ?? group.note}{" "}
-              <button
-                type="button"
-                onClick={() => setSpotTick((t) => t + 1)}
-                className="whitespace-nowrap font-bold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
-              >
-                Show me where
-              </button>
+              {photoKeys.some((k) => photos[k].regions[group.material]) && (
+                <button
+                  type="button"
+                  onClick={() => setSpotTick((t) => t + 1)}
+                  className="whitespace-nowrap font-bold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+                >
+                  Show me where
+                </button>
+              )}
             </p>
             <Swatches group={group} current={current} onChoose={(id) => choose(group.material, id)} swatchOf={swatchOf} />
             {current.door && <DoorCard finish={current} />}
+            {aiUseful && <AiButton shot={aiShot} onMake={makeAiShot} onShow={() => setOriginal(false)} showing={showAi} />}
           </section>
-        ) : screen.kind === "option" ? (
-          <ChoiceList
-            title={`Pick the ${screen.option.label.toLowerCase()}`}
-            help={screen.option.note}
-            multi={screen.option.multi}
-            choices={screen.option.choices.map((c) => ({
-              id: c.id,
-              label: c.label,
-              hint: c.standard ? "Standard" : typeof c.price === "number" && PRICE_MODE !== "none" ? `+${money(c.price)}` : undefined,
-            }))}
-            isOn={(id) => (optPicks[screen.option.id] ?? []).includes(id)}
-            onPick={(id) => chooseOption(screen.option.id, id)}
+        ) : screen.kind === "options" ? (
+          <OptionRoom
+            title={screen.title}
+            groups={screen.groups}
+            isOn={(gid, id) => (optPicks[gid] ?? []).includes(id)}
+            onPick={chooseOption}
           />
         ) : screen.kind === "review" ? (
           <Review
@@ -1147,7 +1233,7 @@ export function HomeCustomizer({
               key: `${x.group.id}:${x.choice.id}`,
               label: x.group.label,
               value: x.choice.label,
-              onChange: () => go(screens.findIndex((s) => s.id === `o:${x.group.id}`)),
+              onChange: () => go(screens.findIndex((s) => s.id === `o:${x.group.room}`)),
             }))}
             priceLine={priceLine}
             toQuote={totals.toQuote}
@@ -1416,60 +1502,167 @@ function DoorCard({ finish }: { finish: Finish }) {
   );
 }
 
-/** One question, its answers as big buttons. A one-answer question moves on by itself. */
-function ChoiceList({
+/**
+ * A room's options, each group under its own name: the manufacturer's
+ * pictures where the guide has them, a plain list where it has words only.
+ * A long group shows its first few until the buyer asks for the rest.
+ */
+function OptionRoom({
   title,
-  help,
-  multi,
-  choices,
+  groups,
   isOn,
   onPick,
 }: {
   title: string;
-  help?: string;
-  multi?: boolean;
-  choices: { id: string; label: string; hint?: string }[];
-  isOn: (id: string) => boolean;
-  onPick: (id: string) => void;
+  groups: OptionGroup[];
+  isOn: (groupId: string, id: string) => boolean;
+  onPick: (groupId: string, id: string) => void;
 }) {
+  const [open, setOpen] = useState<Record<string, boolean>>({});
   return (
     <section aria-labelledby="cz-q">
       <h2 id="cz-q" className={TITLE}>
         {title}
       </h2>
-      {help && <p className={HELP}>{help}</p>}
-      <div role={multi ? "group" : "radiogroup"} aria-labelledby="cz-q" className="mt-5 flex flex-col gap-2.5">
-        {choices.map((c) => {
-          const on = isOn(c.id);
+      <p className={HELP}>Pick anything you&rsquo;d like. Skip what you don&rsquo;t need: the standard stays.</p>
+      <div className="mt-6 flex flex-col gap-8">
+        {groups.map((g) => {
+          const pictured = g.choices.some((c) => c.image);
+          const limit = pictured ? 8 : 6;
+          const all = open[g.id] || g.choices.length <= limit + 2;
+          const shown = all ? g.choices : g.choices.slice(0, limit);
           return (
-            <button
-              key={c.id}
-              type="button"
-              role={multi ? "checkbox" : "radio"}
-              aria-checked={on}
-              onClick={() => onPick(c.id)}
-              className={cx(
-                "flex min-h-14 w-full items-center gap-3.5 rounded-lg border-2 px-4 py-3 text-left font-sans text-[1rem] transition-colors",
-                on ? "border-ember bg-ember/[0.07] font-bold text-ink" : "border-line-strong text-ink hover:border-ink",
+            <div key={g.id} role={g.multi ? "group" : "radiogroup"} aria-labelledby={`cz-g-${g.id}`}>
+              <h3 id={`cz-g-${g.id}`} className="font-sans text-[1.0625rem] font-bold text-ink">
+                {g.label}
+                <span className="ml-2 font-normal text-[0.8125rem] text-muted">{g.multi ? "Pick any" : "Pick one"}</span>
+              </h3>
+              {g.note && <p className="mt-1 font-sans text-[0.8125rem] leading-snug text-muted">{g.note}</p>}
+              {pictured ? (
+                <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+                  {shown.map((c) => {
+                    const on = isOn(g.id, c.id);
+                    const pill = c.standard ? "Standard" : c.tag;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        role={g.multi ? "checkbox" : "radio"}
+                        aria-checked={on}
+                        aria-label={[c.label, pill].filter(Boolean).join(", ")}
+                        onClick={() => onPick(g.id, c.id)}
+                        className={cx(
+                          "relative flex min-w-0 flex-col rounded-xl border p-1.5 text-left transition-[border-color,box-shadow]",
+                          on ? "border-ember bg-ember/[0.06] shadow-[0_0_0_1px_var(--ember)]" : "border-line hover:border-line-strong",
+                        )}
+                      >
+                        <span className="relative block aspect-square w-full overflow-hidden rounded-lg bg-white">
+                          {c.image && (
+                            /* eslint-disable-next-line @next/next/no-img-element -- the manufacturer's own picture, cropped from the guide */
+                            <img src={c.image} alt="" loading="lazy" className="size-full object-contain" />
+                          )}
+                          {pill && (
+                            <span className="absolute bottom-1 left-1 rounded-full bg-black/60 px-1.5 py-0.5 font-sans text-[0.625rem] font-semibold leading-tight text-white">
+                              {pill}
+                            </span>
+                          )}
+                          {on && (
+                            <span className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-ember text-on-ember shadow-md">
+                              <Icon.Check className="size-3" />
+                            </span>
+                          )}
+                        </span>
+                        <span className={cx("mt-1.5 block px-0.5 font-sans text-[0.75rem] leading-tight text-ink", on ? "font-bold" : "font-medium")}>
+                          {c.label}
+                        </span>
+                        {c.detail && <span className="mt-0.5 block px-0.5 font-sans text-[0.6875rem] leading-tight text-muted">{c.detail}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="mt-3 flex flex-col gap-2">
+                  {shown.map((c) => {
+                    const on = isOn(g.id, c.id);
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        role={g.multi ? "checkbox" : "radio"}
+                        aria-checked={on}
+                        onClick={() => onPick(g.id, c.id)}
+                        className={cx(
+                          "flex min-h-12 w-full items-center gap-3 rounded-lg border-2 px-3.5 py-2.5 text-left font-sans text-[0.9375rem] transition-colors",
+                          on ? "border-ember bg-ember/[0.07] font-bold text-ink" : "border-line-strong text-ink hover:border-ink",
+                        )}
+                      >
+                        <span
+                          aria-hidden
+                          className={cx(
+                            "grid size-5 shrink-0 place-items-center border-2",
+                            g.multi ? "rounded-md" : "rounded-full",
+                            on ? "border-ember bg-ember text-on-ember" : "border-line-strong",
+                          )}
+                        >
+                          {on && <Icon.Check className="size-3" />}
+                        </span>
+                        <span className="min-w-0 flex-1">{c.label}</span>
+                        {(c.standard || c.tag) && <span className="shrink-0 text-[0.75rem] font-normal text-muted">{c.standard ? "Standard" : c.tag}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
               )}
-            >
-              <span
-                aria-hidden
-                className={cx(
-                  "grid size-6 shrink-0 place-items-center border-2 transition-colors",
-                  multi ? "rounded-md" : "rounded-full",
-                  on ? "border-ember bg-ember text-on-ember" : "border-line-strong",
-                )}
-              >
-                {on && <Icon.Check className="size-3.5" />}
-              </span>
-              <span className="min-w-0 flex-1">{c.label}</span>
-              {c.hint && <span className="shrink-0 text-[0.8125rem] font-normal text-muted">{c.hint}</span>}
-            </button>
+              {!all && (
+                <button
+                  type="button"
+                  onClick={() => setOpen((o) => ({ ...o, [g.id]: true }))}
+                  className="mt-2.5 font-sans text-[0.875rem] font-bold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+                >
+                  Show all {g.choices.length}
+                </button>
+              )}
+            </div>
           );
         })}
       </div>
+      <p className="mt-6 font-sans text-[0.75rem] leading-snug text-muted">
+        From the manufacturer&rsquo;s decor guide. Options vary by series and plan, and every pick is confirmed with the manufacturer before an order. Ask us what an option adds to the price.
+      </p>
     </section>
+  );
+}
+
+/** The button that has the server repaint this photograph with the buyer's picks. */
+function AiButton({
+  shot,
+  showing,
+  onMake,
+  onShow,
+}: {
+  shot?: { status: "loading" | "ready" | "error"; error?: string };
+  showing: boolean;
+  onMake: () => void;
+  onShow: () => void;
+}) {
+  if (shot?.status === "ready" && showing) return null;
+  return (
+    <div className="mt-5 rounded-lg border border-line-strong p-3.5">
+      <button
+        type="button"
+        disabled={shot?.status === "loading"}
+        onClick={shot?.status === "ready" ? onShow : onMake}
+        className={cx(buttonStyles.outline, "h-11 w-full gap-2 text-[0.9375rem] disabled:opacity-60")}
+      >
+        <Icon.Roller className="size-4" />
+        {shot?.status === "loading" ? "Making your preview…" : shot?.status === "ready" ? "Show my AI preview" : "See my picks on this photo"}
+      </button>
+      <p className="mt-2 font-sans text-[0.8125rem] leading-snug text-muted">
+        {shot?.status === "error"
+          ? shot.error
+          : "AI repaints this photo with your picks for this room. It takes about half a minute, and colors are close, not exact."}
+      </p>
+    </div>
   );
 }
 
