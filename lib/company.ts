@@ -268,6 +268,14 @@ export const company: Company = {
       body: "Hi, I'm Sandra Carpenter! I recently joined New England Rent to Own and am excited to get to know the team, learn new things, and grow in my role. Outside of work, I enjoy scrapbooking and crafting — creative outlets that let me add a personal touch and preserve special memories. I also love outdoor adventures with my three boys, exploring together and making memories along the way.",
     },
     {
+      name: "Jessica Reynolds",
+      role: "Office Manager",
+      /* Her sheet (Dec 2026) said she "completed my seventh year this past
+         November"; written as the start month so it stays true. */
+      since: "2019",
+      body: "I've been with NERTO since November 2019. Being the office manager, I wear many hats, but mostly I process financial transactions. Napping on my days off is my favorite thing to do. I also enjoy spending time with my family, cooking, crafts, crochet, shopping, and binge-watching TV shows.",
+    },
+    {
       name: "Shawn Morey",
       role: "Concrete Crew",
       crew: "Concrete Crew",
