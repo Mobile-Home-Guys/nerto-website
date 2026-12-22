@@ -167,6 +167,15 @@ export const aiHomes: Record<string, CustomizerPhotos> = {
    "height": 1200,
    "regions": {}
   }
+ },
+ "essentials-a27601": {
+  "exterior": {
+   "src": "/photos/homes/essentials-a27601/exterior.webp",
+   "caption": "Front elevation",
+   "width": 1600,
+   "height": 1200,
+   "regions": {}
+  }
  }
 };
 
@@ -179,5 +188,6 @@ export const aiRooms: Record<string, number> = {
  "netr-g-618": 1,
  "g-618": 1,
  "zk-1100": 4,
- "g-489": 1
+ "g-489": 1,
+ "essentials-a27601": 1
 };
