@@ -22,13 +22,16 @@
  * accident.
  */
 import { mapLead } from "./map";
-import { upsertContact, ghlConfigured } from "./client";
-import type { LeadResult, SiteLead } from "./lead";
+import { upsertContact, ghlConfigured, e164 } from "./client";
+import { LEAD_FORM_LABEL, type LeadResult, type SiteLead } from "./lead";
 import { sendMetaLead } from "../meta-capi";
+import { sendLeadAlert } from "../lead-alert";
 
 /**
  * Delivers the lead, then — only when it landed somewhere — tells Meta's
- * Conversions API (`lib/meta-capi.ts`, off until its variables are set).
+ * Conversions API (`lib/meta-capi.ts`, off until its variables are set), and
+ * once GHL has the contact, asks the AI app to email it to the team
+ * (`lib/lead-alert.ts`).
  */
 export async function submitLead(lead: SiteLead): Promise<LeadResult> {
   if (lead.spamReasons?.length) {
@@ -38,7 +41,31 @@ export async function submitLead(lead: SiteLead): Promise<LeadResult> {
   /* Possible spam never reaches Meta: a pitch counted as a Lead would teach
      the ads to find more of them. */
   if (result.ok && !lead.spamReasons?.length) await sendMetaLead(lead, result.contactId);
+  if (result.contactId && emailsTeam(lead)) {
+    const contact = mapLead(lead);
+    await sendLeadAlert({
+      contactId: result.contactId,
+      name: lead.name,
+      phone: lead.phone ? (e164(lead.phone) ?? lead.phone) : undefined,
+      email: lead.email,
+      form: `Website — ${LEAD_FORM_LABEL[lead.form]}`,
+      details: contact.note ?? "",
+    });
+  }
   return result;
+}
+
+/**
+ * One email per finished inbound, as on the agency's other sites. Not:
+ * possible spam (it starts no workflow and no AI either; staff find it under
+ * the possible-spam tag), a saved customizer build (the buyer is still in the
+ * designer; the email goes when they send it), or the chat widget's closing
+ * post when its opening post already counted this person.
+ */
+function emailsTeam(lead: SiteLead): boolean {
+  if (lead.spamReasons?.length) return false;
+  if (lead.form === "customizer-save") return false;
+  return lead.retag !== false;
 }
 
 async function deliverLead(lead: SiteLead): Promise<LeadResult> {
