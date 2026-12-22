@@ -158,7 +158,7 @@ for mk in makers:
                         if what == 'batten' and cap == 'Profile': continue
                         if what == 'cells-nonpaint' and cap.upper().startswith('SHERWIN'): continue
                         lab, std, optm = std_mark(cap)
-                        lab = title_brand(lab)
+                        lab = re.sub(r'\)\s*with round top$', ')', title_brand(lab))  # this caption runs into the next line in the guide
                         if what == 'batten': lab = 'Board & batten vertical accent siding, ' + lab.replace(' (Color Sample)', ' (color sample)')
                         if what == 'package':
                             m = re.match(r'(\w+ Package)\s+(.*)', lab)

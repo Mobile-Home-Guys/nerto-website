@@ -1522,7 +1522,7 @@ export const PINE_GROVE: FactoryLine = {
     },
     {
      "id": "plastpro-half-glass-door-with-round-top-decorati",
-     "label": "Plastpro® Half-Glass Door with Round Top (Decorative Glass w/Nickel Caming)with round top",
+     "label": "Plastpro® Half-Glass Door with Round Top (Decorative Glass w/Nickel Caming)",
      "image": "/customizer/swatches/guide/c2b0a1a819e9.webp",
      "tag": "Premium I"
     },
@@ -5049,7 +5049,7 @@ export const PLEASANT_VALLEY: FactoryLine = {
     },
     {
      "id": "plastpro-half-glass-door-with-round-top-decorati",
-     "label": "Plastpro® Half-Glass Door with Round Top (Decorative Glass w/Nickel Caming)with round top",
+     "label": "Plastpro® Half-Glass Door with Round Top (Decorative Glass w/Nickel Caming)",
      "image": "/customizer/swatches/guide/9f5cf40af8c4.webp",
      "tag": "Premium I"
     },
