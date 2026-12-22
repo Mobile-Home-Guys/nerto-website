@@ -17,6 +17,8 @@ export const LEAD_FORMS = [
   "walkthrough-request",
   "home-design",
   "chat-widget",
+  "home-customizer",
+  "customizer-save",
 ] as const;
 
 export type LeadForm = (typeof LEAD_FORMS)[number];
@@ -31,6 +33,8 @@ export const LEAD_FORM_LABEL: Record<LeadForm, string> = {
   "walkthrough-request": "Walkthrough request",
   "home-design": "Home designer",
   "chat-widget": "Chat widget",
+  "home-customizer": "Home customizer",
+  "customizer-save": "Home customizer (saved build)",
 };
 
 /**
@@ -81,6 +85,10 @@ export type SiteLead = {
   walkthroughSlot?: string;
   callFirst?: boolean;
   notes?: string;
+  /** A home customizer build, one pick per line — `lib/customizer`. */
+  customizerBuild?: string;
+  /** Extra tags for this lead, on top of `website` and the form's own. */
+  tags?: string[];
   /** The chat conversation, already rendered turn by turn. */
   chatTranscript?: string;
   attribution?: Attribution;

@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "assets.cdn.filesafe.space" },
     ],
   },
+  /* The AI preview reads the home's photograph and the guide's swatches off
+     disk, so they ship with that one function. */
+  outputFileTracingIncludes: {
+    "/api/customizer/render": ["./public/photos/homes/**/*", "./public/customizer/swatches/**/*"],
+  },
   experimental: {
     // Lets listing-card artwork morph into the detail-page hero on navigation.
     viewTransition: true,

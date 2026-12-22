@@ -60,6 +60,7 @@ export function fieldValues(lead: SiteLead): FieldValues {
         ? undefined
         : optionLabel("callFirst", lead.callFirst ? "yes" : "no"),
     notes: lead.notes,
+    customizerBuild: lead.customizerBuild,
     chatTranscript: lead.chatTranscript,
     landingPage: a.landingPage,
     conversionPage: a.conversionPage,
@@ -108,6 +109,7 @@ function noteBody(lead: SiteLead, values: FieldValues): string {
   row("Walkthrough", [values.walkthroughDate, values.walkthroughTime].filter(Boolean).join(" · "));
   row("Call first", values.callFirst);
 
+  if (lead.customizerBuild) lines.push("", "Their build:", lead.customizerBuild);
   if (lead.notes) lines.push("", "What they said:", lead.notes);
   if (lead.chatTranscript) lines.push("", "Chat:", lead.chatTranscript);
 
@@ -130,7 +132,7 @@ function noteBody(lead: SiteLead, values: FieldValues): string {
  */
 function tags(lead: SiteLead): string[] {
   if (lead.spamReasons?.length) return [SPAM_TAG];
-  return ["website", `website-${lead.form}`];
+  return ["website", `website-${lead.form}`, ...(lead.tags ?? [])];
 }
 
 export function mapLead(lead: SiteLead): GhlContact {
