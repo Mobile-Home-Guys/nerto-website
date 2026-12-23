@@ -103,6 +103,9 @@ export const modelGalleries: Record<string, GalleryScene[]> = {
   "netr-g-1801": [
     { kind: "exterior", caption: "Exterior rendering, with a garage built on site by others", photo: "/photos/homes/netr-g-1801/gallery/01.webp" },
   ],
+  "netr-g-3670": [
+    { kind: "exterior", caption: "Exterior rendering, shown with a garage", photo: "/photos/homes/netr-g-3670/gallery/01.webp" },
+  ],
   /* NERTO's own delivered home, from its project page. The aerials stay there. */
   "netr-g-3160": [
     { kind: "exterior", caption: "The home on its lot", photo: "/photos/projects/netr-g-3160/36.jpg" },
