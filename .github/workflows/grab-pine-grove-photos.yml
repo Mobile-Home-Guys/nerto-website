@@ -5,11 +5,6 @@ name: Grab Pine Grove photos
 
 on:
   workflow_dispatch:
-  push:
-    branches: ["claude/pine-grove-photo-grab"]
-    paths:
-      - "scripts/grab-pine-grove-photos.mjs"
-      - ".github/workflows/grab-pine-grove-photos.yml"
 
 concurrency:
   group: grab-pine-grove-photos

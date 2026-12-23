@@ -13,8 +13,9 @@ import type { Scene } from "./homes";
  * primary one is written only where the photograph makes it plain.
  *
  * Pine Grove's files are copies under `public/photos/homes/<slug>/gallery/`,
- * numbered in the order its page shows them. Gaps are near-duplicates left
- * out, and G-648's 05, which pictures another model's kitchen.
+ * numbered in the order its page shows them. Gaps are near-duplicates and
+ * poor exposures left out, and G-648's 05, which pictures another kitchen.
+ * `scripts/grab-pine-grove-photos.mjs` collects any published since.
  *
  * The first scene is the listing's cover. A key that matches no plan fails
  * `npm run lint`.
@@ -105,6 +106,53 @@ export const modelGalleries: Record<string, GalleryScene[]> = {
   ],
   "netr-g-3670": [
     { kind: "exterior", caption: "Exterior rendering, shown with a garage", photo: "/photos/homes/netr-g-3670/gallery/01.webp" },
+  ],
+  /* Two model homes of this plan, with different finishes. */
+  "g-16-618": [
+    { kind: "exterior", caption: "Front and side", photo: "/photos/homes/g-16-618/gallery/05.webp" },
+    { kind: "exterior", caption: "End elevation", photo: "/photos/homes/g-16-618/gallery/01.webp" },
+    { kind: "kitchen", caption: "Kitchen and dining area", photo: "/photos/homes/g-16-618/gallery/02.webp" },
+    { kind: "living", caption: "Living room from the kitchen", photo: "/photos/homes/g-16-618/gallery/03.webp" },
+    { kind: "bath", caption: "Bath with shower", photo: "/photos/homes/g-16-618/gallery/04.webp" },
+    { kind: "kitchen", caption: "Kitchen and dining area, another home of this plan", photo: "/photos/homes/g-16-618/gallery/08.webp" },
+    { kind: "kitchen", caption: "Kitchen, another home of this plan", photo: "/photos/homes/g-16-618/gallery/10.webp" },
+    { kind: "kitchen", caption: "Dining area and hutch, another home of this plan", photo: "/photos/homes/g-16-618/gallery/09.webp" },
+    { kind: "living", caption: "Living room from the kitchen, another home of this plan", photo: "/photos/homes/g-16-618/gallery/11.webp" },
+    { kind: "living", caption: "Living room, another home of this plan", photo: "/photos/homes/g-16-618/gallery/12.webp" },
+    { kind: "living", caption: "Living and dining areas, another home of this plan", photo: "/photos/homes/g-16-618/gallery/13.webp" },
+  ],
+  "netr-g-3458": [
+    { kind: "exterior", caption: "Front and side", photo: "/photos/homes/netr-g-3458/gallery/02.webp" },
+    { kind: "exterior", caption: "Front elevation", photo: "/photos/homes/netr-g-3458/gallery/01.webp" },
+    { kind: "living", caption: "Living room", photo: "/photos/homes/netr-g-3458/gallery/03.webp" },
+    { kind: "living", caption: "Living room built-in and front door", photo: "/photos/homes/netr-g-3458/gallery/11.webp" },
+    { kind: "living", caption: "Living room built-in", photo: "/photos/homes/netr-g-3458/gallery/04.webp" },
+    { kind: "kitchen", caption: "Kitchen", photo: "/photos/homes/netr-g-3458/gallery/07.webp" },
+    { kind: "kitchen", caption: "Kitchen island and dining nook", photo: "/photos/homes/netr-g-3458/gallery/10.webp" },
+    { kind: "kitchen", caption: "Kitchen and hallway", photo: "/photos/homes/netr-g-3458/gallery/08.webp" },
+    { kind: "bath", caption: "Primary bath", photo: "/photos/homes/netr-g-3458/gallery/12.webp" },
+    { kind: "bath", caption: "Primary bath shower", photo: "/photos/homes/netr-g-3458/gallery/13.webp" },
+    { kind: "bath", caption: "Primary bath linen cabinet", photo: "/photos/homes/netr-g-3458/gallery/14.webp" },
+    { kind: "bath", caption: "Main bath", photo: "/photos/homes/netr-g-3458/gallery/09.webp" },
+  ],
+  "netr-g-3648": [
+    { kind: "exterior", caption: "Front porch elevation", photo: "/photos/homes/netr-g-3648/gallery/01.webp" },
+    { kind: "living", caption: "Gathering room", photo: "/photos/homes/netr-g-3648/gallery/04.webp" },
+    { kind: "living", caption: "Gathering room", photo: "/photos/homes/netr-g-3648/gallery/03.webp" },
+    { kind: "living", caption: "Gathering room bay windows", photo: "/photos/homes/netr-g-3648/gallery/02.webp" },
+    { kind: "kitchen", caption: "Kitchen through the archway", photo: "/photos/homes/netr-g-3648/gallery/06.webp" },
+    { kind: "kitchen", caption: "Kitchen", photo: "/photos/homes/netr-g-3648/gallery/05.webp" },
+    { kind: "kitchen", caption: "Kitchen from the dining area", photo: "/photos/homes/netr-g-3648/gallery/08.webp" },
+    { kind: "bedroom", caption: "Primary bedroom", photo: "/photos/homes/netr-g-3648/gallery/09.webp" },
+    { kind: "bath", caption: "Primary bath", photo: "/photos/homes/netr-g-3648/gallery/14.webp" },
+    { kind: "bath", caption: "Primary bath shower", photo: "/photos/homes/netr-g-3648/gallery/13.webp" },
+    { kind: "bath", caption: "Main bath", photo: "/photos/homes/netr-g-3648/gallery/12.webp" },
+  ],
+  "gh-141": [
+    { kind: "exterior", caption: "Front elevation with porch", photo: "/photos/homes/gh-141/gallery/01.webp" },
+    { kind: "living", caption: "Living room and front door", photo: "/photos/homes/gh-141/gallery/04.webp" },
+    { kind: "living", caption: "Living room", photo: "/photos/homes/gh-141/gallery/02.webp" },
+    { kind: "kitchen", caption: "Kitchen", photo: "/photos/homes/gh-141/gallery/03.webp" },
   ],
   /* NERTO's own delivered home, from its project page. The aerials stay there. */
   "netr-g-3160": [

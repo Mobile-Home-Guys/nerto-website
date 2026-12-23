@@ -51,7 +51,8 @@ lib/photos.ts       Page heroes and one-offs, by key, plus the generated
 lib/model-galleries.ts
                     Photographs the importer cannot find — shoots on Pine
                     Grove's own model pages, and NERTO's G-3160 — filed by
-                    hand, several per room.
+                    hand, several per room. Actions → Grab Pine Grove photos collects
+                    new ones on `automation/pine-grove-photos` to look at first.
 lib/site.ts         Business name, phone, address, canonical URL.
 lib/page-config.ts  Which bands the landing page renders, in what order,
                     and which routes exist at all. Turning a page off
