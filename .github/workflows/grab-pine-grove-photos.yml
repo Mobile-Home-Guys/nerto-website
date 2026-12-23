@@ -1,10 +1,18 @@
-# Collects the photographs on Pine Grove's model pages for plans that have
-# none, and pushes them to `automation/pine-grove-photos` to be looked at.
+# Collects Pine Grove's photographs, for the plans that have none or for every
+# plan, and pushes them to `automation/pine-grove-photos` to be looked at.
 # Nothing here reaches the site; see `scripts/grab-pine-grove-photos.mjs`.
 name: Grab Pine Grove photos
 
 on:
   workflow_dispatch:
+    inputs:
+      all:
+        description: "Every Pine Grove plan, not only the ones with no photograph"
+        type: boolean
+        default: false
+  push:
+    branches: ["claude/pine-grove-everything"]
+    paths: ["scripts/grab-pine-grove-photos.mjs"]
 
 concurrency:
   group: grab-pine-grove-photos
@@ -15,7 +23,7 @@ permissions:
 jobs:
   grab:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,7 +31,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: node scripts/grab-pine-grove-photos.mjs
+      - run: node scripts/grab-pine-grove-photos.mjs ${{ (github.event_name == 'push' || inputs.all) && 'all' || '' }}
       - name: Push to the review branch
         run: |
           git config user.name "github-actions[bot]"
