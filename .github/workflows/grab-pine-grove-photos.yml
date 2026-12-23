@@ -10,9 +10,6 @@ on:
         description: "Every Pine Grove plan, not only the ones with no photograph"
         type: boolean
         default: false
-  push:
-    branches: ["claude/pine-grove-everything"]
-    paths: ["scripts/grab-pine-grove-photos.mjs"]
 
 concurrency:
   group: grab-pine-grove-photos
@@ -31,7 +28,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: node scripts/grab-pine-grove-photos.mjs ${{ (github.event_name == 'push' || inputs.all) && 'all' || '' }}
+      - run: node scripts/grab-pine-grove-photos.mjs ${{ inputs.all && 'all' || '' }}
       - name: Push to the review branch
         run: |
           git config user.name "github-actions[bot]"

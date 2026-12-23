@@ -71,6 +71,23 @@ for (const [, path] of galleries.matchAll(/photo: "(\/photos\/[^"]+)"/g)) {
   }
 }
 
+/* `lib/pine-grove.ts` — the same promise, for every photograph it counts. */
+const pineGrove = await read("lib/pine-grove.ts");
+for (const [, slug] of pineGrove.matchAll(/^  "([^"]+)":/gm)) {
+  if (!slugs.has(slug)) {
+    problems.push(`lib/pine-grove.ts has "${slug}", which is not a plan in the catalogue.`);
+  }
+}
+for (const [, slug, rooms] of pineGrove.matchAll(/^  "([^"]+)": \{ rooms: "(\w+)"/gm)) {
+  for (const [i, letter] of [...rooms].entries()) {
+    if (letter === "x") continue;
+    const path = `/photos/homes/${slug}/gallery/${String(i + 1).padStart(2, "0")}.webp`;
+    if (!(await import("node:fs")).existsSync(new URL(`../public${path}`, import.meta.url))) {
+      problems.push(`lib/pine-grove.ts counts ${path}, which is not in public/.`);
+    }
+  }
+}
+
 /* `planCodes` — Champion's newer plan numbers. A key that matches nothing is a
    number that has quietly stopped finding its home in a search. */
 const codeBlock = homes.match(/const planCodes[^=]*= \{([\s\S]*?)\n\};/)?.[1] ?? "";

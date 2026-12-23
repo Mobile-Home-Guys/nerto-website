@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Accordion } from "@/components/accordion";
 import { FloorPlan } from "@/components/floor-plan";
 import { TourEmbed } from "@/components/tour-embed";
+import { pineGrovePhotos } from "@/lib/pine-grove";
 import { Gallery } from "@/components/gallery";
 import { InquiryForm } from "@/components/inquiry-form";
 import { ListingCard, SpecStrip } from "@/components/listing-card";
@@ -281,6 +282,12 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
                 slug={listing.slug}
               />
             )}
+            {hasPhotos && pineGrovePhotos[listing.slug] && (
+              <p className="mt-4 text-sm leading-relaxed text-muted">
+                {listing.builder}&rsquo;s photographs of this model. They can show more than
+                one home built to it, so finishes and options vary from picture to picture.
+              </p>
+            )}
 
             {/* Story */}
             {listing.story && listing.story.length > 0 && (
@@ -344,6 +351,23 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
                   </a>{" "}
                   if you would rather not have it in the page.
                 </p>
+                {listing.moreTours && (
+                  <ul className="mt-3 space-y-2 text-sm">
+                    {listing.moreTours.map((url, i) => (
+                      <li key={url}>
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-ember underline-offset-4 hover:underline"
+                        >
+                          Another walkthrough of this model
+                          {listing.moreTours!.length > 1 ? ` (${i + 1})` : ""}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             )}
 
@@ -379,6 +403,23 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
                     Manufacturer&rsquo;s drawing · {listing.builder}
                   </figcaption>
                 </figure>
+                {listing.planNote && (
+                  <p className="mt-4 text-sm text-muted">
+                    {listing.builder} also notes: {listing.planNote}.
+                  </p>
+                )}
+                {listing.planPdf && (
+                  <p className="mt-4 text-sm">
+                    <a
+                      href={listing.planPdf}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-ember underline-offset-4 hover:underline"
+                    >
+                      Floor plan as a PDF
+                    </a>
+                  </p>
+                )}
               </div>
             )}
 

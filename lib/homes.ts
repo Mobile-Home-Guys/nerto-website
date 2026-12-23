@@ -3,6 +3,7 @@ import { catalogue } from "./catalogue.generated";
 import { inventory } from "./inventory.generated";
 import type { InventoryListing } from "./inventory";
 import { modelGalleries } from "./model-galleries";
+import { pineGroveTours, planNotes, planPdfUrl } from "./pine-grove";
 
 export type ListingStatus =
   | "available"
@@ -50,6 +51,8 @@ export type Scene = {
    * used, which is one per kind; set, a home can show several of one room.
    */
   photo?: string;
+  /** An upright photograph: the gallery shows it whole instead of cropping. */
+  tall?: boolean;
 };
 
 export type FeatureGroup = { group: string; items: string[] };
@@ -130,6 +133,12 @@ export type Listing = {
   daysListed?: number;
   /** Matterport walkthrough. */
   tourUrl?: string;
+  /** Further walkthroughs of the same plan, usually an earlier model home. */
+  moreTours?: string[];
+  /** The manufacturer's printable floor plan. */
+  planPdf?: string;
+  /** What the manufacturer adds under the size, e.g. an optional porch. */
+  planNote?: string;
   /** Where this listing was imported from, for re-checking against source. */
   sourceUrl?: string;
 };
@@ -194,9 +203,8 @@ const lotState: Record<string, Partial<Listing>> = {
 };
 
 /**
- * 3D walkthroughs — Matterport scans, and the RICOH360 tours Pine Grove
- * publishes on its model pages — keyed by the slug of the plan the
- * tour is of.
+ * NERTO's 3D walkthroughs, keyed by the slug of the plan the tour is of. The
+ * ones Pine Grove publishes are in `lib/pine-grove.ts` and follow these.
  *
  * Separate from `lotState` because it answers a different question. A tour is
  * not lot state: most of these are plans NERTO can order rather than houses
@@ -211,10 +219,6 @@ const tours: Record<string, string> = {
   "netr-g-3655": "https://my.matterport.com/show/?m=7ZFKGKTyGc2",
   knox: "https://my.matterport.com/show/?m=5221mGYjwCz",
   "gh-2017": "https://my.matterport.com/show/?m=swdorJ7jSZp",
-  /* RICOH360 tours Pine Grove embeds on its own pages for these models. */
-  "netr-g-646": "https://embed.ricoh360.com/7eb27c0f-fa0e-47e5-816b-ee2e6b3807d3",
-  "netr-g-648": "https://embed.ricoh360.com/871a317f-60c5-4801-959b-925b3dff6086",
-  "netr-g-3467": "https://embed.ricohtours.com/12079d30-e48e-4f97-afb3-636fb4a45150/",
   "g-487": "https://my.matterport.com/show/?m=wBBpn3sMroC",
   "netr-g-3461": "https://my.matterport.com/show/?m=Ydjo6ZxMcL3",
   "g-200": "https://my.matterport.com/show/?m=T6h1Zv3hgHu",
@@ -369,6 +373,12 @@ const unpublishedPlans: CatalogueEntry[] = [
   },
 ];
 
+/** NERTO's own tour leads; Pine Grove's follow, or stand in where it has none. */
+function toursOf(slug: string): Pick<Listing, "tourUrl" | "moreTours"> {
+  const [tourUrl, ...moreTours] = [tours[slug] ?? [], pineGroveTours[slug] ?? []].flat();
+  return tourUrl ? { tourUrl, ...(moreTours.length ? { moreTours } : {}) } : {};
+}
+
 const catalogueEntries = [...catalogue, ...unpublishedPlans];
 const catalogueSlugs = new Set(catalogueEntries.map((e) => e.slug));
 
@@ -387,7 +397,9 @@ export const listings: Listing[] = [
       /* A plan NERTO can order but does not stock. The homes on the lot
          override this from `lotState` or the feed. */
       status: "to-order",
-      ...(tours[entry.slug] ? { tourUrl: tours[entry.slug] } : {}),
+      ...toursOf(entry.slug),
+      ...(planPdfUrl(entry.slug) ? { planPdf: planPdfUrl(entry.slug) } : {}),
+      ...(planNotes[entry.slug] ? { planNote: planNotes[entry.slug] } : {}),
       ...(planCodes[entry.slug] ? { planCodes: planCodes[entry.slug] } : {}),
       ...over,
       scenes: withFeedPhotos(entry.name, modelGalleries[entry.slug] ?? entry.scenes, photos),

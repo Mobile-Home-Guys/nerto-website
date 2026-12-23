@@ -1,28 +1,27 @@
-import type { Scene } from "./homes";
+import type { Scene, SceneKind } from "./homes";
+import { pineGrovePhotos } from "./pine-grove";
 
 /**
- * Photographs of plans the importer cannot find, keyed by the plan's slug.
+ * Photographs of plans the importer does not carry, keyed by the plan's slug.
  *
- * `scripts/import-manufacturers.mjs` reads Pine Grove's separate `-gallery`
- * pages. Pine Grove also puts a shoot straight on some MODEL pages, which it
- * does not read; those were gathered by eye on Dec 22, 2026 and are listed
- * here. A slug here replaces the catalogue's scenes for that plan, and unlike
- * an imported home it can carry several photographs of the same room.
+ * `scripts/import-manufacturers.mjs` takes one photograph per room. Pine Grove
+ * publishes far more than that, and `lib/pine-grove.ts` holds every one of
+ * them, labelled by room. The scenes written out below are captioned by hand;
+ * where a plan is in both, a hand-written caption wins and the rest of Pine
+ * Grove's photographs follow it in.
+ *
+ * A slug here or there replaces the catalogue's scenes for that plan, and can
+ * carry several photographs of the same room.
  *
  * Captions say only what the picture shows. Which bedroom or bath is the
  * primary one is written only where the photograph makes it plain.
- *
- * Pine Grove's files are copies under `public/photos/homes/<slug>/gallery/`,
- * numbered in the order its page shows them. Gaps are near-duplicates and
- * poor exposures left out, and G-648's 05, which pictures another kitchen.
- * `scripts/grab-pine-grove-photos.mjs` collects any published since.
  *
  * The first scene is the listing's cover. A key that matches no plan fails
  * `npm run lint`.
  */
 export type GalleryScene = Scene & { photo: string };
 
-export const modelGalleries: Record<string, GalleryScene[]> = {
+const handFiled: Record<string, GalleryScene[]> = {
   "netr-g-3003": [
     { kind: "exterior", caption: "Front and side", photo: "/photos/homes/netr-g-3003/gallery/01.webp" },
     { kind: "exterior", caption: "Front elevation", photo: "/photos/homes/netr-g-3003/gallery/02.webp" },
@@ -178,5 +177,47 @@ export const modelGalleries: Record<string, GalleryScene[]> = {
     { kind: "bath", caption: "Bath with tub", photo: "/photos/projects/netr-g-3160/09.jpg" },
     { kind: "living", caption: "Utility room", photo: "/photos/projects/netr-g-3160/05.jpg" },
     { kind: "porch", caption: "Side deck", photo: "/photos/projects/netr-g-3160/31.jpg" },
+    { kind: "exterior", caption: "The lot from above", photo: "/photos/projects/netr-g-3160/19.jpg" },
   ],
+};
+
+/** What each letter in `pineGrovePhotos` stands for. */
+const ROOMS: Record<string, [SceneKind, string]> = {
+  e: ["exterior", "Exterior"],
+  r: ["exterior", "Exterior, manufacturer\u2019s rendering"],
+  p: ["porch", "Porch"],
+  l: ["living", "Living area"],
+  k: ["kitchen", "Kitchen"],
+  d: ["kitchen", "Dining area"],
+  b: ["bedroom", "Bedroom"],
+  t: ["bath", "Bath"],
+  u: ["living", "Utility room"],
+  h: ["living", "Hall"],
+  c: ["living", "Closet"],
+  o: ["living", "Desk area"],
+};
+
+function fromPineGrove(slug: string): GalleryScene[] {
+  const { rooms, cover = 1 } = pineGrovePhotos[slug];
+  const byHand = new Map(handFiled[slug]?.map((s) => [s.photo, s]));
+  const scenes = [...rooms].flatMap((letter, i): (GalleryScene & { n: number })[] => {
+    const room = ROOMS[letter.toLowerCase()];
+    if (!room) return [];
+    const photo = `/photos/homes/${slug}/gallery/${String(i + 1).padStart(2, "0")}.webp`;
+    const [kind, caption] = room;
+    return [
+      {
+        ...(byHand.get(photo) ?? { kind, caption, photo }),
+        ...(letter !== letter.toLowerCase() ? { tall: true } : {}),
+        n: i + 1,
+      },
+    ];
+  });
+  scenes.sort((a, b) => Number(b.n === cover) - Number(a.n === cover));
+  return scenes.map(({ n, ...scene }) => (void n, scene));
+}
+
+export const modelGalleries: Record<string, GalleryScene[]> = {
+  ...handFiled,
+  ...Object.fromEntries(Object.keys(pineGrovePhotos).map((slug) => [slug, fromPineGrove(slug)])),
 };

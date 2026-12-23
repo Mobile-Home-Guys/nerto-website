@@ -16,7 +16,6 @@
  * the photographs in `lib/model-galleries.ts`: Pine Grove's pages sometimes
  * picture another model. Run by `.github/workflows/grab-pine-grove-photos.yml`.
  */
-import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
