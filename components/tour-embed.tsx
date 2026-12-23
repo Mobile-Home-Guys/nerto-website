@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Icon } from "./ui";
 
 /**
- * A Matterport walkthrough, as a click-to-load facade.
+ * A 3D walkthrough (Matterport or RICOH360), as a click-to-load facade.
  *
- * Same bargain the video shelf strikes: nothing is requested from Matterport
+ * Same bargain the video shelf strikes: nothing is requested from the tour host
  * until the visitor presses play. A tour is several megabytes of scan data
  * and it sets third-party cookies, and most people who open a listing are
  * there for the floor plan and the specs — so the frame stays unmounted and
@@ -46,8 +46,10 @@ export function TourEmbed({ src, name }: { src: string; name: string }) {
         Start the walkthrough
       </span>
       <span className="max-w-sm text-sm leading-relaxed text-muted">
-        Walk through {name} room by room. Drag to look around, click the floor
-        to move, and use the dollhouse button to see the whole house at once.
+        Walk through {name} room by room. Drag to look around
+        {src.includes("matterport.com")
+          ? ", click the floor to move, and use the dollhouse button to see the whole house at once."
+          : ", and pick a room from the list or the floor plan to move."}
       </span>
     </button>
   );

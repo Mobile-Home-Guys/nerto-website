@@ -34,6 +34,7 @@ export function Scene({
   plan,
   sizes = "100vw",
   focus,
+  whole,
 }: {
   kind: SceneKind;
   label: string;
@@ -55,6 +56,8 @@ export function Scene({
    * itself out of frame. `"bottom"` biases the crop toward the ground.
    */
   focus?: "center" | "bottom";
+  /** Show the whole photograph rather than filling the box. */
+  whole?: boolean;
 }) {
   const src = photo ?? photoFor(photoKey);
 
@@ -66,7 +69,7 @@ export function Scene({
           alt={label}
           fill
           sizes={sizes}
-          className={cx("object-cover", focus === "bottom" ? "object-bottom" : "object-center")}
+          className={cx(whole ? "object-contain" : "object-cover", focus === "bottom" ? "object-bottom" : "object-center")}
         />
       </div>
     );

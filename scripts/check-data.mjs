@@ -57,6 +57,37 @@ for (const [, slug] of tourBlock.matchAll(/^\s*"?([A-Za-z0-9-]+)"?:/gm)) {
   }
 }
 
+/* `modelGalleries` — photographs filed by hand. A key that matches nothing is
+   a shoot that has quietly stopped showing; a local file has to exist. */
+const galleries = await read("lib/model-galleries.ts");
+for (const [, slug] of galleries.matchAll(/^  "([^"]+)": \[/gm)) {
+  if (!slugs.has(slug)) {
+    problems.push(`lib/model-galleries.ts has "${slug}", which is not a plan in the catalogue.`);
+  }
+}
+for (const [, path] of galleries.matchAll(/photo: "(\/photos\/[^"]+)"/g)) {
+  if (!(await import("node:fs")).existsSync(new URL(`../public${path}`, import.meta.url))) {
+    problems.push(`lib/model-galleries.ts points at ${path}, which is not in public/.`);
+  }
+}
+
+/* `lib/pine-grove.ts` — the same promise, for every photograph it counts. */
+const pineGrove = await read("lib/pine-grove.ts");
+for (const [, slug] of pineGrove.matchAll(/^  "([^"]+)":/gm)) {
+  if (!slugs.has(slug)) {
+    problems.push(`lib/pine-grove.ts has "${slug}", which is not a plan in the catalogue.`);
+  }
+}
+for (const [, slug, rooms] of pineGrove.matchAll(/^  "([^"]+)": \{ rooms: "(\w+)"/gm)) {
+  for (const [i, letter] of [...rooms].entries()) {
+    if (letter === "x") continue;
+    const path = `/photos/homes/${slug}/gallery/${String(i + 1).padStart(2, "0")}.webp`;
+    if (!(await import("node:fs")).existsSync(new URL(`../public${path}`, import.meta.url))) {
+      problems.push(`lib/pine-grove.ts counts ${path}, which is not in public/.`);
+    }
+  }
+}
+
 /* `planCodes` — Champion's newer plan numbers. A key that matches nothing is a
    number that has quietly stopped finding its home in a search. */
 const codeBlock = homes.match(/const planCodes[^=]*= \{([\s\S]*?)\n\};/)?.[1] ?? "";

@@ -48,6 +48,14 @@ lib/photos.ts       Page heroes and one-offs, by key, plus the generated
                     key = an empty plate; the site shows photographs only.
                     A floor-plan DRAWING is not a photograph and lives in
                     `planImage` on the listing, labelled as a drawing.
+lib/pine-grove.ts   Everything Pine Grove publishes per model: a letter per
+                    photograph saying which room it is, its 3D tours, its
+                    floor-plan PDFs. Feeds `model-galleries.ts` and `homes.ts`.
+lib/model-galleries.ts
+                    Photographs the importer cannot find — shoots on Pine
+                    Grove's own model pages, and NERTO's G-3160 — filed by
+                    hand, several per room. Actions → Grab Pine Grove photos collects
+                    new ones on `automation/pine-grove-photos` to look at first.
 lib/site.ts         Business name, phone, address, canonical URL.
 lib/page-config.ts  Which bands the landing page renders, in what order,
                     and which routes exist at all. Turning a page off

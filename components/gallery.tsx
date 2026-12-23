@@ -27,6 +27,11 @@ export function Gallery({
   const [index, setIndex] = useState(0);
   const [lightbox, setLightbox] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const stripRef = useRef<HTMLUListElement>(null);
+
+  /* Past a dozen the thumbnails run in one row that scrolls sideways, so a
+     home with seventy photographs does not push the page down twelve rows. */
+  const strip = scenes.length > 12;
 
   const go = useCallback(
     (delta: number) => setIndex((i) => (i + delta + scenes.length) % scenes.length),
@@ -50,6 +55,14 @@ export function Gallery({
     };
   }, [lightbox, go]);
 
+  /* Keep the chosen thumbnail in view without moving the page. */
+  useEffect(() => {
+    const row = stripRef.current;
+    const item = row?.children[index] as HTMLElement | undefined;
+    if (!strip || !row || !item) return;
+    row.scrollTo({ left: item.offsetLeft - (row.clientWidth - item.clientWidth) / 2, behavior: "smooth" });
+  }, [index, strip]);
+
   const current = scenes[index];
 
   return (
@@ -60,7 +73,9 @@ export function Gallery({
             <ViewTransition name={`home-${slug}`}>
               <Scene
                 kind={current.kind}
+                photo={current.photo}
                 photoKey={`${slug}/${current.kind}`}
+                whole={current.tall}
                 sizes="(min-width: 1024px) 66vw, 100vw"
                 label={`${name} — ${current.caption}`}
                 className="size-full object-cover"
@@ -69,7 +84,9 @@ export function Gallery({
           ) : (
             <Scene
               kind={current.kind}
+              photo={current.photo}
               photoKey={`${slug}/${current.kind}`}
+              whole={current.tall}
               sizes="(min-width: 1024px) 66vw, 100vw"
               label={`${name} — ${current.caption}`}
               className="size-full object-cover"
@@ -106,9 +123,16 @@ export function Gallery({
           ))}
         </div>
 
-        <ul className="grid grid-cols-6 gap-2 sm:gap-3">
+        <ul
+          ref={stripRef}
+          className={
+            strip
+              ? "relative flex gap-2 overflow-x-auto pb-2 sm:gap-3"
+              : "grid grid-cols-6 gap-2 sm:gap-3"
+          }
+        >
           {scenes.map((s, i) => (
-            <li key={i}>
+            <li key={i} className={strip ? "w-20 shrink-0 sm:w-28" : undefined}>
               <button
                 type="button"
                 onClick={() => setIndex(i)}
@@ -122,12 +146,13 @@ export function Gallery({
               >
                 <Scene
                   kind={s.kind}
+                  photo={s.photo}
                   photoKey={`${slug}/${s.kind}`}
                   sizes="120px"
                   label=""
                   className="size-full object-cover"
                 />
-                <span className="sr-only">{KIND_LABEL[s.kind] ?? s.kind}</span>
+                <span className="sr-only">{s.photo ? s.caption : (KIND_LABEL[s.kind] ?? s.kind)}</span>
               </button>
             </li>
           ))}
@@ -143,7 +168,7 @@ export function Gallery({
         >
           <div className="flex items-center justify-between px-5 py-4 sm:px-8">
             <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-white/60">
-              {name} · {KIND_LABEL[current.kind] ?? current.kind}
+              {name} · {current.photo ? current.caption : (KIND_LABEL[current.kind] ?? current.kind)}
             </p>
             <button
               ref={closeRef}
@@ -160,7 +185,9 @@ export function Gallery({
             <div className="grain relative aspect-[16/10] w-full max-w-6xl overflow-hidden rounded-xl">
               <Scene
                 kind={current.kind}
+                photo={current.photo}
                 photoKey={`${slug}/${current.kind}`}
+                whole
                 sizes="90vw"
                 label={`${name} — ${current.caption}`}
                 className="size-full object-cover"

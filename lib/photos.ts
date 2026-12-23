@@ -1,5 +1,6 @@
 import { importedPhotos } from "./photos.generated";
 import { inventory } from "./inventory.generated";
+import { modelGalleries } from "./model-galleries";
 
 /* Photographs the platform's feed sent, downloaded into `public/photos/feed/`
    by `scripts/sync-listings.mjs`. They win over an imported photo of the same
@@ -9,6 +10,13 @@ const feedPhotos: Record<string, string> = Object.fromEntries(
     (l.photos ?? []).map((p) => [`${l.slug}/${p.kind}`, p.src]),
   ),
 );
+
+/* The first photograph of each kind from `lib/model-galleries.ts`, so cards,
+   covers and `/api/listings` find these homes like any other. */
+const galleryPhotos: Record<string, string> = {};
+for (const [slug, scenes] of Object.entries(modelGalleries)) {
+  for (const s of scenes) galleryPhotos[`${slug}/${s.kind}`] ??= s.photo;
+}
 
 /**
  * The photo desk — one lookup for every photograph on the site.
@@ -81,6 +89,7 @@ const feedPhotos: Record<string, string> = Object.fromEntries(
 export const photos: Record<string, string> = {
   /* Every imported home's scenes, generated from disk. */
   ...importedPhotos,
+  ...galleryPhotos,
   /* The platform's, when a feed is connected. */
   ...feedPhotos,
 

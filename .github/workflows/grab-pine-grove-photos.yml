@@ -1,0 +1,40 @@
+# Collects Pine Grove's photographs, for the plans that have none or for every
+# plan, and pushes them to `automation/pine-grove-photos` to be looked at.
+# Nothing here reaches the site; see `scripts/grab-pine-grove-photos.mjs`.
+name: Grab Pine Grove photos
+
+on:
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Every Pine Grove plan, not only the ones with no photograph"
+        type: boolean
+        default: false
+
+concurrency:
+  group: grab-pine-grove-photos
+
+permissions:
+  contents: write
+
+jobs:
+  grab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/grab-pine-grove-photos.mjs ${{ inputs.all && 'all' || '' }}
+      - name: Push to the review branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --quiet --orphan review
+          git rm -r --quiet --cached .
+          git add -f .review
+          git commit --quiet -m "Pine Grove model-page photographs, to be looked at"
+          git push --quiet --force origin HEAD:refs/heads/automation/pine-grove-photos
