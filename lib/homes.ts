@@ -2,6 +2,7 @@ import { floorPlans, type FloorPlan } from "./floor-plans";
 import { catalogue } from "./catalogue.generated";
 import { inventory } from "./inventory.generated";
 import type { InventoryListing } from "./inventory";
+import { modelGalleries } from "./model-galleries";
 
 export type ListingStatus =
   | "available"
@@ -41,7 +42,15 @@ export type SceneKind =
   | "bath"
   | "porch";
 
-export type Scene = { kind: SceneKind; caption: string };
+export type Scene = {
+  kind: SceneKind;
+  caption: string;
+  /**
+   * This scene's own photograph. Absent, the photo desk's `<slug>/<kind>` is
+   * used, which is one per kind; set, a home can show several of one room.
+   */
+  photo?: string;
+};
 
 export type FeatureGroup = { group: string; items: string[] };
 
@@ -185,7 +194,8 @@ const lotState: Record<string, Partial<Listing>> = {
 };
 
 /**
- * Matterport walkthroughs NERTO has filmed, keyed by the slug of the plan the
+ * 3D walkthroughs — Matterport scans, and the RICOH360 tours Pine Grove
+ * publishes on its model pages — keyed by the slug of the plan the
  * tour is of.
  *
  * Separate from `lotState` because it answers a different question. A tour is
@@ -201,6 +211,10 @@ const tours: Record<string, string> = {
   "netr-g-3655": "https://my.matterport.com/show/?m=7ZFKGKTyGc2",
   knox: "https://my.matterport.com/show/?m=5221mGYjwCz",
   "gh-2017": "https://my.matterport.com/show/?m=swdorJ7jSZp",
+  /* RICOH360 tours Pine Grove embeds on its own pages for these models. */
+  "netr-g-646": "https://embed.ricoh360.com/7eb27c0f-fa0e-47e5-816b-ee2e6b3807d3",
+  "netr-g-648": "https://embed.ricoh360.com/871a317f-60c5-4801-959b-925b3dff6086",
+  "netr-g-3467": "https://embed.ricohtours.com/12079d30-e48e-4f97-afb3-636fb4a45150/",
   "g-487": "https://my.matterport.com/show/?m=wBBpn3sMroC",
   "netr-g-3461": "https://my.matterport.com/show/?m=Ydjo6ZxMcL3",
   "g-200": "https://my.matterport.com/show/?m=T6h1Zv3hgHu",
@@ -262,14 +276,19 @@ function matterportId(url: string): string | undefined {
   return fromPath?.[1];
 }
 
+/** RICOH360's embed hosts, whose links already are the embeddable viewer. */
+const isRicohTour = (url: string) =>
+  /^https:\/\/embed\.(ricoh360|ricohtours)\.com\//.test(url);
+
 /**
- * The tour as an embeddable URL, or `undefined` if this is not a Matterport
- * link.
+ * The tour as an embeddable URL, or `undefined` if this is neither a
+ * Matterport nor a RICOH360 link.
  *
  * `play=1` starts the visitor inside the house rather than on the dollhouse,
  * and `qs=1` skips the splash.
  */
 export function tourEmbedUrl(url: string): string | undefined {
+  if (isRicohTour(url)) return url;
   const id = matterportId(url);
   if (!id) return undefined;
   return `https://my.matterport.com/show/?m=${encodeURIComponent(id)}&play=1&qs=1`;
@@ -371,7 +390,7 @@ export const listings: Listing[] = [
       ...(tours[entry.slug] ? { tourUrl: tours[entry.slug] } : {}),
       ...(planCodes[entry.slug] ? { planCodes: planCodes[entry.slug] } : {}),
       ...over,
-      scenes: withFeedPhotos(entry.name, entry.scenes, photos),
+      scenes: withFeedPhotos(entry.name, modelGalleries[entry.slug] ?? entry.scenes, photos),
     };
   }),
   ...[...feedBySlug.values()]

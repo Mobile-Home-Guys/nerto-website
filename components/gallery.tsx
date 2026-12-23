@@ -60,6 +60,7 @@ export function Gallery({
             <ViewTransition name={`home-${slug}`}>
               <Scene
                 kind={current.kind}
+                photo={current.photo}
                 photoKey={`${slug}/${current.kind}`}
                 sizes="(min-width: 1024px) 66vw, 100vw"
                 label={`${name} — ${current.caption}`}
@@ -69,7 +70,8 @@ export function Gallery({
           ) : (
             <Scene
               kind={current.kind}
-              photoKey={`${slug}/${current.kind}`}
+              photo={current.photo}
+                photoKey={`${slug}/${current.kind}`}
               sizes="(min-width: 1024px) 66vw, 100vw"
               label={`${name} — ${current.caption}`}
               className="size-full object-cover"
@@ -122,12 +124,13 @@ export function Gallery({
               >
                 <Scene
                   kind={s.kind}
+                  photo={s.photo}
                   photoKey={`${slug}/${s.kind}`}
                   sizes="120px"
                   label=""
                   className="size-full object-cover"
                 />
-                <span className="sr-only">{KIND_LABEL[s.kind] ?? s.kind}</span>
+                <span className="sr-only">{s.photo ? s.caption : (KIND_LABEL[s.kind] ?? s.kind)}</span>
               </button>
             </li>
           ))}
@@ -143,7 +146,7 @@ export function Gallery({
         >
           <div className="flex items-center justify-between px-5 py-4 sm:px-8">
             <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-white/60">
-              {name} · {KIND_LABEL[current.kind] ?? current.kind}
+              {name} · {current.photo ? current.caption : (KIND_LABEL[current.kind] ?? current.kind)}
             </p>
             <button
               ref={closeRef}
@@ -160,6 +163,7 @@ export function Gallery({
             <div className="grain relative aspect-[16/10] w-full max-w-6xl overflow-hidden rounded-xl">
               <Scene
                 kind={current.kind}
+                photo={current.photo}
                 photoKey={`${slug}/${current.kind}`}
                 sizes="90vw"
                 label={`${name} — ${current.caption}`}

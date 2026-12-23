@@ -326,7 +326,7 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
                   Walk through it from where you are
                 </h2>
                 <p className="mt-4 max-w-xl leading-relaxed text-muted">
-                  A Matterport scan of this plan, so you can see the ceiling
+                  A 3D scan of this plan, so you can see the ceiling
                   heights, the sightlines and how the rooms actually meet —
                   the things a drawing cannot tell you.
                 </p>
