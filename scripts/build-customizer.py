@@ -426,6 +426,21 @@ def main():
         txt = OUT_TS.read_text()
         start = txt.index("= ") + 2
         existing = json.loads(txt[start:txt.rindex(";")])
+    if "--layers-only" in sys.argv:
+        # Only lay the passed renders from `bake-customizer.py` beside the masks
+        # already built: the masks, cut on another machine, stay exactly as they are.
+        for slug in args:
+            bake_path = ROOT / "scripts" / "customizer" / "bake" / f"{slug}.json"
+            if slug not in existing or not bake_path.exists():
+                continue
+            for photo in existing[slug].values():
+                for r in photo["regions"].values():
+                    r.pop("layers", None)
+            for e in json.loads(bake_path.read_text())["layers"]:
+                ph = existing[slug].get(e["photo"])
+                if e.get("ok") and ph and e["material"] in ph["regions"] and (ROOT / "public" / e["src"].lstrip("/")).exists():
+                    ph["regions"][e["material"]].setdefault("layers", {})[e["finish"]] = {k: e[k] for k in ("src", "x", "y", "w", "h")}
+        paths = []
     for p in paths:
         slug, res = build(p, preview)
         # `"hold": "why"` cuts the masks but keeps the home off the site: the
