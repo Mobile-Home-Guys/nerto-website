@@ -122,8 +122,12 @@ export async function POST(request: Request) {
     }),
   }).catch(() => null);
   if (!res || !res.ok) {
-    console.error("[customizer-render] model refused", res?.status);
-    return Response.json({ ok: false, error: res?.status === 429 ? "busy" : "failed" }, { status: 502 });
+    /* Google's own reason, so a refusal can be traced from the logs: 402
+       and 403 are the key's billing or access, 429 its quota. */
+    const why = res ? (await res.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 300) : "no response";
+    console.error("[customizer-render] model refused", res?.status, why);
+    const error = res?.status === 429 ? "busy" : res?.status === 402 || res?.status === 403 ? "unavailable" : "failed";
+    return Response.json({ ok: false, error }, { status: 502 });
   }
   const data = (await res.json()) as { candidates?: { content?: { parts?: { inlineData?: { data: string; mimeType?: string } }[] } }[] };
   const img = data.candidates?.flatMap((c) => c.content?.parts ?? []).find((p) => p.inlineData)?.inlineData;

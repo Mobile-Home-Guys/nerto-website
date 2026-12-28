@@ -61,6 +61,9 @@ type Loaded = {
   h: number;
 };
 
+/** How long the buyer's last tap rests before the AI preview is asked for, so quick taps through colours send one request. */
+const AI_AUTO_DELAY_MS = 1200;
+
 /** A rendered finish, decoded: RGBA over `x, y` of the photograph, its alpha the surface grown a little. */
 type LayerPixels = { x: number; y: number; w: number; h: number; data: Uint8ClampedArray };
 
@@ -917,15 +920,15 @@ export function HomeCustomizer({
   const aiShot = aiShots[aiKey];
   /* Worth offering when a pick of this room is one the photo's own cut-outs cannot show. */
   const aiUseful = ai && Object.keys(aiPicks).some((m) => !activePhoto.regions[m as Material]);
-  async function makeAiShot() {
-    const key = aiKey;
-    if (aiShots[key]?.status === "loading" || aiShots[key]?.status === "ready") return;
+  async function makeAiShot(key = aiKey, photoKey = active, picks = aiPicks) {
+    const had = aiShotsRef.current[key]?.status;
+    if (had === "loading" || had === "ready") return;
     setAiShots((s) => ({ ...s, [key]: { status: "loading" } }));
     try {
       const res = await fetch("/api/customizer/render", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ home: slug, photo: active, picks: aiPicks }),
+        body: JSON.stringify({ home: slug, photo: photoKey, picks }),
       });
       if (!res.ok) {
         const err = ((await res.json().catch(() => ({}))) as { error?: string }).error;
@@ -934,16 +937,42 @@ export function HomeCustomizer({
             ? "That's the most previews for now. Your picks are saved, and the sales center can show you the real samples."
             : err === "busy"
               ? "The preview is busy right now. Try again in a little while."
-              : "The preview didn't work this time. Try again.",
+              : err === "unavailable" || err === "off"
+                ? "The photo preview isn't available right now. Your picks are saved with your design."
+                : "The preview didn't work this time. Try again.",
         );
       }
       const url = URL.createObjectURL(await res.blob());
+      setLastReady((l) => ({ ...l, [photoKey]: url }));
       setAiShots((s) => ({ ...s, [key]: { status: "ready", url } }));
       setOriginal(false);
     } catch (e) {
       setAiShots((s) => ({ ...s, [key]: { status: "error", error: e instanceof Error ? e.message : "The preview didn't work." } }));
     }
   }
+  /* The photo follows the picks by itself, as a recoloured photo does: once
+     the buyer stops tapping for a moment, the last set of picks is sent. A
+     set already made is shown again at once, and one that failed waits for
+     the buyer to try again, so nothing is sent twice for the same picks. */
+  const aiShotsRef = useRef(aiShots);
+  const [lastReady, setLastReady] = useState<Record<string, string>>({});
+  const makeAiRef = useRef(makeAiShot);
+  useEffect(() => {
+    aiShotsRef.current = aiShots;
+    makeAiRef.current = makeAiShot;
+  });
+  useEffect(() => {
+    if (!aiUseful || status !== "ready" || aiShotsRef.current[aiKey]) return;
+    const key = aiKey;
+    const photoKey = active;
+    const picks = aiPicks;
+    const t = window.setTimeout(() => makeAiRef.current(key, photoKey, picks), AI_AUTO_DELAY_MS);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the key stands for the photo and its picks
+  }, [aiKey, aiUseful, status]);
+  /* While the new picks are drawn, the last preview of this photo stays up, dimmed, so the home doesn't jump back to as-built. */
+  const pendingAi = aiUseful && (!aiShot || aiShot.status === "loading");
+  const staleAi = pendingAi && !original ? lastReady[active] : undefined;
   const showAi = aiShot?.status === "ready" && !original;
 
   /* The photos this screen can show: for a surface, the ones it is in. */
@@ -1085,9 +1114,14 @@ export function HomeCustomizer({
           <canvas ref={prevRef} aria-hidden className="pointer-events-none absolute inset-0 size-full object-cover" style={{ opacity: 0 }} />
           {/* The surface in question, lit up: everything else dimmed for a moment. */}
           <canvas ref={spotRef} aria-hidden className="pointer-events-none absolute inset-0 size-full object-cover" style={{ opacity: 0 }} />
-          {showAi && (
+          {showAi ? (
             /* eslint-disable-next-line @next/next/no-img-element -- a one-off render made for this visitor */
             <img src={aiShot!.url} alt={`${name}, ${activePhoto.caption.toLowerCase()}, with your picks (AI preview)`} className="pointer-events-none absolute inset-0 size-full object-cover" />
+          ) : (
+            staleAi && (
+              /* eslint-disable-next-line @next/next/no-img-element -- the last preview, held while the new one is drawn */
+              <img src={staleAi} alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full object-cover opacity-60 transition-opacity" />
+            )
           )}
           {/* A pick the photo cannot show: the guide's own sample, held up to the photo like a sample card. */}
           {offPhoto && current?.swatch && (
@@ -1105,8 +1139,8 @@ export function HomeCustomizer({
           <Badge className="left-3 top-3">The original photo</Badge>
         ) : showAi ? (
           <Badge className="left-3 top-3 max-w-[62%]">AI preview of your picks. Colors are close, not exact.</Badge>
-        ) : aiShot?.status === "loading" ? (
-          <Badge className="left-3 top-3">Making your preview… this takes about half a minute.</Badge>
+        ) : pendingAi ? (
+          <Badge className="left-3 top-3 max-w-[62%]">Updating the photo with your picks… this takes about half a minute.</Badge>
         ) : (
           unseen && <Badge className="left-3 top-3 max-w-[62%]">{unseen}</Badge>
         )}
@@ -1127,10 +1161,10 @@ export function HomeCustomizer({
 
         {/* Homes with no cut-outs: a pick changes only the sample card, so the way to see it on the
             home sits on the photo itself, where a phone shows it, not below the swatches. */}
-        {aiUseful && status === "ready" && !showAi && aiShot?.status !== "loading" && (
+        {aiUseful && status === "ready" && !showAi && (aiShot?.status === "error" || aiShot?.status === "ready") && (
           <button
             type="button"
-            onClick={aiShot?.status === "ready" ? () => setOriginal(false) : makeAiShot}
+            onClick={aiShot?.status === "ready" ? () => setOriginal(false) : () => makeAiShot()}
             className="absolute bottom-12 right-3 z-10 flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2.5 font-sans text-[0.8125rem] font-bold text-[#0f172a] shadow-lg transition-colors hover:bg-[#f1f5f9]"
           >
             <Icon.Roller className="size-4" />
@@ -1223,7 +1257,7 @@ export function HomeCustomizer({
             </p>
             <Swatches group={group} current={current} onChoose={(id) => choose(group.material, id)} swatchOf={swatchOf} />
             {current.door && <DoorCard finish={current} />}
-            {aiUseful && <AiButton shot={aiShot} onMake={makeAiShot} onShow={() => setOriginal(false)} showing={showAi} />}
+            {aiUseful && <AiButton shot={aiShot} onMake={() => makeAiShot()} onShow={() => setOriginal(false)} showing={showAi} />}
           </section>
         ) : screen.kind === "options" ? (
           <OptionRoom
@@ -1659,21 +1693,26 @@ function AiButton({
   onShow: () => void;
 }) {
   if (shot?.status === "ready" && showing) return null;
+  /* The photo updates by itself; a button is only needed to try again or to bring a hidden preview back. */
+  const button = shot?.status === "error" || shot?.status === "ready";
   return (
     <div className="mt-5 rounded-lg border border-line-strong p-3.5">
-      <button
-        type="button"
-        disabled={shot?.status === "loading"}
-        onClick={shot?.status === "ready" ? onShow : onMake}
-        className={cx(buttonStyles.outline, "h-11 w-full gap-2 text-[0.9375rem] disabled:opacity-60")}
-      >
-        <Icon.Roller className="size-4" />
-        {shot?.status === "loading" ? "Making your preview…" : shot?.status === "ready" ? "Show my AI preview" : "See my picks on this photo"}
-      </button>
-      <p className="mt-2 font-sans text-[0.8125rem] leading-snug text-muted">
+      {button && (
+        <button
+          type="button"
+          onClick={shot?.status === "ready" ? onShow : onMake}
+          className={cx(buttonStyles.outline, "mb-2 h-11 w-full gap-2 text-[0.9375rem]")}
+        >
+          <Icon.Roller className="size-4" />
+          {shot?.status === "ready" ? "Show my AI preview" : "Try the preview again"}
+        </button>
+      )}
+      <p className="font-sans text-[0.8125rem] leading-snug text-muted">
         {shot?.status === "error"
           ? shot.error
-          : "AI repaints this photo with your picks for this room. It takes about half a minute, and colors are close, not exact."}
+          : shot?.status === "loading"
+            ? "Updating the photo with your picks. It takes about half a minute, and colors are close, not exact."
+            : "The photo updates with your picks for this room by itself. It takes about half a minute, and colors are close, not exact."}
       </p>
     </div>
   );
