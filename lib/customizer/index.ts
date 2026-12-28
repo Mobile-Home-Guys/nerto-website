@@ -308,7 +308,9 @@ export function materialsFor(
   /* With a manufacturer's guide, every surface it lists is asked, even one
      no photograph is cut out for: the buyer sees the guide's own picture,
      and the AI preview (or the sales center) shows it on the home. */
-  if (line) for (const m of Object.keys(line.materials) as Material[]) present.add(m);
+  if (line)
+    for (const [m, f] of Object.entries(line.materials) as [Material, { photoOnly?: boolean }][])
+      if (!f.photoOnly) present.add(m);
   const cladding = Object.values(photos).find((p) => p.cladding)?.cladding;
   return MATERIALS.filter((g) => present.has(g.material)).flatMap((g) => {
     if (!line) return [g];

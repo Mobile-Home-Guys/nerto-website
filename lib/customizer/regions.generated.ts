@@ -200,5 +200,123 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
         }
       }
     }
+  },
+  "zk-1100": {
+    "exterior": {
+      "src": "/photos/homes/zk-1100/exterior.webp",
+      "caption": "Front, on the lot",
+      "width": 1600,
+      "height": 1200,
+      "cladding": "vinyl",
+      "regions": {
+        "siding": {
+          "mask": "/customizer/zk-1100/exterior-siding.png",
+          "ref": 0.7064,
+          "asBuilt": "#BAB4A6"
+        },
+        "accent": {
+          "mask": "/customizer/zk-1100/exterior-accent.png",
+          "ref": 0.7269,
+          "asBuilt": "#BCB9B5"
+        },
+        "shutters": {
+          "mask": "/customizer/zk-1100/exterior-shutters.png",
+          "ref": 0.3529,
+          "asBuilt": "#5A5A59"
+        },
+        "door": {
+          "mask": "/customizer/zk-1100/exterior-door.png",
+          "ref": 0.0172,
+          "asBuilt": "#030405"
+        }
+      }
+    },
+    "kitchen": {
+      "src": "/photos/homes/zk-1100/kitchen.webp",
+      "caption": "Kitchen",
+      "width": 1600,
+      "height": 1200,
+      "regions": {
+        "cabinets": {
+          "mask": "/customizer/zk-1100/kitchen-cabinets.png",
+          "ref": 0.5748,
+          "asBuilt": "#A2907A"
+        },
+        "counters": {
+          "mask": "/customizer/zk-1100/kitchen-counters.png",
+          "ref": 0.1725,
+          "asBuilt": "#2C2C2B"
+        },
+        "backsplash": {
+          "mask": "/customizer/zk-1100/kitchen-backsplash.png",
+          "ref": 0.652,
+          "asBuilt": "#ABA697"
+        },
+        "flooring": {
+          "mask": "/customizer/zk-1100/kitchen-flooring.png",
+          "ref": 0.3137,
+          "asBuilt": "#574F42"
+        },
+        "walls": {
+          "mask": "/customizer/zk-1100/kitchen-walls.png",
+          "ref": 0.7665,
+          "asBuilt": "#CAC2B6"
+        }
+      }
+    },
+    "living": {
+      "src": "/photos/homes/zk-1100/living.webp",
+      "caption": "Living room",
+      "width": 1600,
+      "height": 1200,
+      "regions": {
+        "walls": {
+          "mask": "/customizer/zk-1100/living-walls.png",
+          "ref": 0.6313,
+          "asBuilt": "#A7A191"
+        },
+        "flooring": {
+          "mask": "/customizer/zk-1100/living-flooring.png",
+          "ref": 0.4476,
+          "asBuilt": "#797166"
+        }
+      }
+    },
+    "bedroom": {
+      "src": "/photos/homes/zk-1100/bedroom.webp",
+      "caption": "Bedroom",
+      "width": 1600,
+      "height": 1200,
+      "regions": {
+        "walls": {
+          "mask": "/customizer/zk-1100/bedroom-walls.png",
+          "ref": 0.5516,
+          "asBuilt": "#8F8D81"
+        },
+        "carpet": {
+          "mask": "/customizer/zk-1100/bedroom-carpet.png",
+          "ref": 0.3097,
+          "asBuilt": "#564E40"
+        }
+      }
+    },
+    "bath": {
+      "src": "/photos/homes/zk-1100/bath.webp",
+      "caption": "Bathroom",
+      "width": 1600,
+      "height": 1200,
+      "regions": {
+        "walls": {
+          "mask": "/customizer/zk-1100/bath-walls.png",
+          "ref": 0.4657,
+          "asBuilt": "#7A776C"
+        },
+        "vanitytop": {
+          "mask": "/customizer/zk-1100/bath-vanitytop.png",
+          "ref": 0.1128,
+          "asBuilt": "#1E1D18"
+        }
+      }
+    }
   }
 };

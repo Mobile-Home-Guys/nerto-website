@@ -2,5 +2,6 @@
 export const designableRooms: Record<string, number> = {
   "essentials-1676h32197": 2,
   "essentials-a26402": 4,
-  "essentials-f25401": 4
+  "essentials-f25401": 4,
+  "zk-1100": 5
 };
