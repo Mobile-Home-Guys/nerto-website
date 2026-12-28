@@ -208,7 +208,8 @@ export const ATLANTIC: FactoryLine = {
  * Pine Grove's guide lists its siding colours by lap profile and has no
  * line for the second siding on a two-tone home (the vertical siding above
  * the lap on the ZK-1100). Where a photograph cuts that siding out, it is
- * offered in the guide's own siding colours, each colour once; on every
+ * offered in the guide's own siding colours, each colour once at its
+ * first (lowest) tier; on every
  * other home it is not asked at all (`photoOnly`).
  */
 const PINE_GROVE_SITE: FactoryLine = {
@@ -218,7 +219,7 @@ const PINE_GROVE_SITE: FactoryLine = {
     accent: {
       photoOnly: true,
       note: "Pine Grove's siding colours, for the second siding on a two-tone home.",
-      finishes: [...new Map((PINE_GROVE.materials.siding?.finishes ?? []).map((f): [string, FactoryFinish] => [f.label, f])).values()].map((f) => ({
+      finishes: (PINE_GROVE.materials.siding?.finishes ?? []).filter((f, i, all) => all.findIndex((x) => x.label === f.label) === i).map((f) => ({
         ...f,
         id: `accent-${f.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
         product: "Vinyl siding",
