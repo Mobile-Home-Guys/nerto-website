@@ -2,6 +2,15 @@
 export const designableRooms: Record<string, number> = {
   "essentials-1676h32197": 2,
   "essentials-a26402": 4,
+  "essentials-a27601": 1,
   "essentials-f25401": 4,
+  "g-16-624": 1,
+  "g-3002": 3,
+  "g-489": 1,
+  "g-618": 1,
+  "netr-g-3157": 4,
+  "netr-g-3465": 4,
+  "netr-g-618": 1,
+  "netr-g-624": 1,
   "zk-1100": 5
 };

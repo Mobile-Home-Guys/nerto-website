@@ -1,0 +1,64 @@
+# Renders each customizer surface in each finish ahead of time with Gemini
+# (`scripts/bake-customizer.py`), the way Tulsa's designer does, so a pick
+# shows the finish's real pattern and sheen at once. Shoppers never wait and
+# nothing is paid per shopper: this runs only when started here or when
+# `automation/customizer-bake-run` is pushed. The results go to
+# `automation/customizer-bake` to be looked at before they reach the site.
+# Needs the repository secret GEMINI_API_KEY.
+name: Bake customizer finishes
+
+on:
+  workflow_dispatch:
+    inputs:
+      homes:
+        description: "Homes to bake, by slug and space-separated (blank: every home with a designer)"
+        type: string
+        default: ""
+  push:
+    branches: [automation/customizer-bake-run]
+
+concurrency:
+  group: bake-customizer
+
+permissions:
+  contents: write
+
+jobs:
+  bake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install opencv-python-headless numpy pillow requests
+      # Raw renders are kept between runs, so a re-run pays only for what is new.
+      - uses: actions/cache@v4
+        with:
+          path: .cache/bake
+          key: bake-${{ github.run_id }}
+          restore-keys: bake-
+      - name: Bake
+        run: |
+          HOMES="${{ inputs.homes }}"
+          if [ -z "$HOMES" ]; then
+            HOMES=$(python3 -c "import json;s=open('lib/customizer/designable.generated.ts').read();print(' '.join(json.loads(s[s.index('{'):s.rindex('}')+1])))")
+          fi
+          python3 scripts/bake-customizer.py $HOMES --jobs 4
+          python3 scripts/build-customizer.py $HOMES --layers-only
+      - name: Push to the review branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --quiet -B automation/customizer-bake
+          git add public/customizer scripts/customizer/bake lib/customizer
+          git commit --quiet -m "Customizer finishes rendered ahead of time, to be looked at" || exit 0
+          git push --quiet --force origin HEAD:refs/heads/automation/customizer-bake
