@@ -76,7 +76,7 @@ export type FactoryLine = {
   /** "Atlantic Homes" — shown as "From the … décor guide". */
   name: string;
   sources: { label: string; url?: string; read: string }[];
-  materials: Partial<Record<Material, { note?: string; finishes: FactoryFinish[] }>>;
+  materials: Partial<Record<Material, { note?: string; finishes: FactoryFinish[]; photoOnly?: boolean }>>;
   /** Upgrades the line's option sheet lists, for the Options step. */
   options?: FactoryOption[];
 };
@@ -204,10 +204,34 @@ export const ATLANTIC: FactoryLine = {
   ],
 };
 
+/**
+ * Pine Grove's guide lists its siding colours by lap profile and has no
+ * line for the second siding on a two-tone home (the vertical siding above
+ * the lap on the ZK-1100). Where a photograph cuts that siding out, it is
+ * offered in the guide's own siding colours, each colour once at its
+ * first (lowest) tier; on every
+ * other home it is not asked at all (`photoOnly`).
+ */
+const PINE_GROVE_SITE: FactoryLine = {
+  ...PINE_GROVE,
+  materials: {
+    ...PINE_GROVE.materials,
+    accent: {
+      photoOnly: true,
+      note: "Pine Grove's siding colours, for the second siding on a two-tone home.",
+      finishes: (PINE_GROVE.materials.siding?.finishes ?? []).filter((f, i, all) => all.findIndex((x) => x.label === f.label) === i).map((f) => ({
+        ...f,
+        id: `accent-${f.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        product: "Vinyl siding",
+      })),
+    },
+  },
+};
+
 /** The décor guide behind each home that has one, by the manufacturer the catalogue records. */
 const BY_BUILDER: Record<string, FactoryLine> = {
   "Atlantic Homes": ATLANTIC,
-  "Pine Grove Homes": PINE_GROVE,
+  "Pine Grove Homes": PINE_GROVE_SITE,
   "Pleasant Valley Homes": PLEASANT_VALLEY,
 };
 

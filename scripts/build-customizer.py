@@ -84,7 +84,12 @@ def region_mask(a, h, s, L, rule):
     `"refine": false` on a region skips the graph cut, for a material too
     thin for it (a fascia line, a door) where the polygon is already exact.
     """
-    import cv2
+    if rule.get("parts"):
+        return region_mask_plain(L, h, s, rule)
+    try:
+        import cv2
+    except ImportError:
+        return region_mask_plain(L, h, s, rule)
 
     H, W = L.shape
     inside = polys(L.shape, rule["include"])
@@ -145,6 +150,78 @@ def region_mask(a, h, s, L, rule):
 
 
 COLOUR_KEYS = ("hue", "notHue", "sMin", "sMax", "lMin", "lMax")
+
+
+def region_mask_plain(L, h, s, rule):
+    """
+    The same cut with only numpy and Pillow, for a machine without OpenCV:
+    the polygon and the colour rule, closed so the shadow line under each
+    course of siding stays in, cleared of specks, trimmed to the polygon
+    and snapped to the photograph's own edges. No graph cut, so the polygon
+    has to sit close to the material's edge.
+
+    `"parts": [{include, exclude, colour keys…}, …]` cuts one surface that
+    looks different from place to place (siding in sun and in the porch's
+    shade) as several pieces with a colour rule each, and joins them.
+    """
+    parts = rule.get("parts") or [rule]
+    m = np.zeros(L.shape, bool)
+    inside_all = np.zeros(L.shape, bool)
+    for part in parts:
+        inside = polys(L.shape, part["include"])
+        if part.get("exclude") or rule.get("exclude"):
+            inside &= ~polys(L.shape, part.get("exclude", []) + rule.get("exclude", []))
+        looks = colour_rule(h, s, L, {**{k: rule[k] for k in COLOUR_KEYS if k in rule}, **part})
+        k = int(part.get("close", rule.get("close", 5))) | 1
+        o = int(part.get("open", rule.get("open", 3))) | 1
+        im = Image.fromarray(((inside & looks) * 255).astype("uint8"))
+        if k > 1:
+            im = im.filter(ImageFilter.MaxFilter(k)).filter(ImageFilter.MinFilter(k))
+        if o > 1:
+            im = im.filter(ImageFilter.MinFilter(o)).filter(ImageFilter.MaxFilter(o))
+        cut = (np.asarray(im) > 127) & inside
+        if part.get("fillHoles", rule.get("fillHoles")):
+            cut = _fill_enclosed(cut, inside)
+        m |= cut & inside
+        inside_all |= inside
+    q = snap_edges_plain(L, m)
+    q[~inside_all] = 0
+    return Image.fromarray((q * 255).astype("uint8"))
+
+
+def _fill_enclosed(m, inside):
+    """
+    Every gap in `m` that is shut in on all sides, filled: a glint on the
+    floor, a knot in the siding. One flood fill from the frame's edge finds
+    the gaps that reach out, so no labelling library is needed. Opt in with
+    `"fillHoles": true`: it would also fill a railing standing wholly inside
+    a wall's polygon.
+    """
+    im = Image.fromarray(np.pad(np.where(m, 0, 255), 1, constant_values=255).astype("uint8"))
+    ImageDraw.floodfill(im, (0, 0), 100)
+    holes = (np.asarray(im)[1:-1, 1:-1] == 255) & inside
+    return m | holes
+
+
+def _box(x, r):
+    """Mean over a (2r+1)² window, edges clamped: OpenCV's blur, in numpy."""
+    p = np.pad(x, r + 1, mode="edge").cumsum(0).cumsum(1)
+    n = 2 * r + 1
+    return (p[n:, n:] - p[:-n, n:] - p[n:, :-n] + p[:-n, :-n])[: x.shape[0], : x.shape[1]] / (n * n)
+
+
+def snap_edges_plain(gray, m, r=3, eps=2e-3):
+    """`snap_edges` without OpenCV: the same guided filter, built on `_box`."""
+    I = gray.astype(np.float64)
+    p = m.astype(np.float64)
+    mI, mp = _box(I, r), _box(p, r)
+    a = (_box(I * p, r) - mI * mp) / (_box(I * I, r) - mI * mI + eps)
+    b = mp - a * mI
+    q = np.clip(_box(a, r) * I + _box(b, r), 0, 1)
+    im = Image.fromarray((m * 255).astype("uint8"))
+    q[np.asarray(im.filter(ImageFilter.MinFilter(5))) > 127] = 1
+    q[np.asarray(im.filter(ImageFilter.MaxFilter(5))) == 0] = 0
+    return q
 
 
 def seg_mask(path, rule, h=None, s=None, L=None, guide=None):
