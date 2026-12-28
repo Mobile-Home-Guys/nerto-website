@@ -1,6 +1,5 @@
 {
  "slug": "g-3002",
- "hold": "Pine Grove finish samples not in yet",
  "photos": {
   "exterior": {
    "caption": "Front, on the lot",
@@ -369,6 +368,35 @@
      ],
      "sMin": 0.045,
      "sMax": 0.25
+    },
+    "door": {
+     "parts": [
+      {
+       "include": [
+        [
+         [
+          1066,
+          445
+         ],
+         [
+          1178,
+          445
+         ],
+         [
+          1178,
+          598
+         ],
+         [
+          1066,
+          598
+         ]
+        ]
+       ],
+       "lMin": 0.45,
+       "close": 3,
+       "open": 1
+      }
+     ]
     }
    }
   },

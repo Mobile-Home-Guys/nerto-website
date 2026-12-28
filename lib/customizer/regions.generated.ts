@@ -315,6 +315,398 @@ export const customizerRegions: Record<string, CustomizerPhotos> = {
           "mask": "/customizer/zk-1100/bath-vanitytop.png",
           "ref": 0.1128,
           "asBuilt": "#1E1D18"
+        },
+        "flooring": {
+          "mask": "/customizer/zk-1100/bath-flooring.png",
+          "ref": 0.2044,
+          "asBuilt": "#393329"
+        }
+      }
+    }
+  },
+  "g-3002": {
+    "exterior": {
+      "src": "/photos/homes/g-3002/exterior.webp",
+      "caption": "Front, on the lot",
+      "width": 1600,
+      "height": 1200,
+      "cladding": "vinyl",
+      "regions": {
+        "shutters": {
+          "mask": "/customizer/g-3002/exterior-shutters.png",
+          "ref": 0.5528,
+          "asBuilt": "#948C7C"
+        },
+        "siding": {
+          "mask": "/customizer/g-3002/exterior-siding.png",
+          "ref": 0.6301,
+          "asBuilt": "#A0A298"
+        },
+        "door": {
+          "mask": "/customizer/g-3002/exterior-door.png",
+          "ref": 0.749,
+          "asBuilt": "#BEC0BE"
+        }
+      }
+    },
+    "kitchen": {
+      "src": "/photos/homes/g-3002/kitchen.webp",
+      "caption": "Kitchen",
+      "width": 1600,
+      "height": 1200,
+      "regions": {
+        "cabinets": {
+          "mask": "/customizer/g-3002/kitchen-cabinets.png",
+          "ref": 0.3387,
+          "asBuilt": "#705035"
+        },
+        "counters": {
+          "mask": "/customizer/g-3002/kitchen-counters.png",
+          "ref": 0.2289,
+          "asBuilt": "#3F3A34"
+        },
+        "flooring": {
+          "mask": "/customizer/g-3002/kitchen-flooring.png",
+          "ref": 0.3882,
+          "asBuilt": "#6E6052"
+        }
+      }
+    },
+    "living": {
+      "src": "/photos/homes/g-3002/living.webp",
+      "caption": "Living and dining",
+      "width": 1600,
+      "height": 1200,
+      "regions": {
+        "walls": {
+          "mask": "/customizer/g-3002/living-walls.png",
+          "ref": 0.5395,
+          "asBuilt": "#9E8667"
+        },
+        "carpet": {
+          "mask": "/customizer/g-3002/living-carpet.png",
+          "ref": 0.4423,
+          "asBuilt": "#856C57"
+        }
+      }
+    }
+  },
+  "g-489": {
+    "exterior": {
+      "src": "/photos/homes/g-489/exterior.webp",
+      "caption": "Front, on the lot",
+      "width": 1600,
+      "height": 1200,
+      "cladding": "vinyl",
+      "regions": {
+        "shutters": {
+          "mask": "/customizer/g-489/exterior-shutters.png",
+          "ref": 0.2281,
+          "asBuilt": "#52302F"
+        },
+        "siding": {
+          "mask": "/customizer/g-489/exterior-siding.png",
+          "ref": 0.5284,
+          "asBuilt": "#8E8774"
+        }
+      }
+    }
+  },
+  "netr-g-3157": {
+    "exterior": {
+      "src": "/photos/homes/netr-g-3157/exterior.webp",
+      "caption": "Front, on the lot",
+      "width": 1600,
+      "height": 1200,
+      "cladding": "vinyl",
+      "regions": {
+        "shutters": {
+          "mask": "/customizer/netr-g-3157/exterior-shutters.png",
+          "ref": 0.3753,
+          "asBuilt": "#685E55"
+        },
+        "siding": {
+          "mask": "/customizer/netr-g-3157/exterior-siding.png",
+          "ref": 0.4559,
+          "asBuilt": "#75756B"
+        },
+        "door": {
+          "mask": "/customizer/netr-g-3157/exterior-door.png",
+          "ref": 0.6706,
+          "asBuilt": "#ABABAA"
+        }
+      }
+    },
+    "kitchen": {
+      "src": "/photos/homes/netr-g-3157/kitchen.webp",
+      "caption": "Kitchen",
+      "width": 1600,
+      "height": 1200,
+      "regions": {
+        "cabinets": {
+          "mask": "/customizer/netr-g-3157/kitchen-cabinets.png",
+          "ref": 0.2972,
+          "asBuilt": "#6B4131"
+        },
+        "counters": {
+          "mask": "/customizer/netr-g-3157/kitchen-counters.png",
+          "ref": 0.6569,
+          "asBuilt": "#B2A598"
+        },
+        "backsplash": {
+          "mask": "/customizer/netr-g-3157/kitchen-backsplash.png",
+          "ref": 0.5559,
+          "asBuilt": "#908E87"
+        },
+        "flooring": {
+          "mask": "/customizer/netr-g-3157/kitchen-flooring.png",
+          "ref": 0.5108,
+          "asBuilt": "#8D8173"
+        }
+      }
+    },
+    "living": {
+      "src": "/photos/homes/netr-g-3157/living.webp",
+      "caption": "Living room",
+      "width": 1600,
+      "height": 1200,
+      "regions": {
+        "walls": {
+          "mask": "/customizer/netr-g-3157/living-walls.png",
+          "ref": 0.5977,
+          "asBuilt": "#979A94"
+        },
+        "carpet": {
+          "mask": "/customizer/netr-g-3157/living-carpet.png",
+          "ref": 0.4238,
+          "asBuilt": "#6B6D68"
+        }
+      }
+    },
+    "bath": {
+      "src": "/photos/homes/netr-g-3157/bath.webp",
+      "caption": "Primary bath",
+      "width": 1600,
+      "height": 1200,
+      "regions": {
+        "vanitytop": {
+          "mask": "/customizer/netr-g-3157/bath-vanitytop.png",
+          "ref": 0.1241,
+          "asBuilt": "#20201E"
+        }
+      }
+    }
+  },
+  "netr-g-3465": {
+    "exterior": {
+      "src": "/photos/homes/netr-g-3465/exterior.webp",
+      "caption": "Front, on the lot",
+      "width": 1600,
+      "height": 1200,
+      "cladding": "vinyl",
+      "regions": {
+        "shutters": {
+          "mask": "/customizer/netr-g-3465/exterior-shutters.png",
+          "ref": 0.4073,
+          "asBuilt": "#616876"
+        },
+        "siding": {
+          "mask": "/customizer/netr-g-3465/exterior-siding.png",
+          "ref": 0.5482,
+          "asBuilt": "#818EA1"
+        }
+      }
+    },
+    "kitchen": {
+      "src": "/photos/homes/netr-g-3465/kitchen.webp",
+      "caption": "Kitchen",
+      "width": 1600,
+      "height": 1200,
+      "regions": {
+        "cabinets": {
+          "mask": "/customizer/netr-g-3465/kitchen-cabinets.png",
+          "ref": 0.5336,
+          "asBuilt": "#A0816B"
+        },
+        "counters": {
+          "mask": "/customizer/netr-g-3465/kitchen-counters.png",
+          "ref": 0.6715,
+          "asBuilt": "#B0AAA2"
+        },
+        "backsplash": {
+          "mask": "/customizer/netr-g-3465/kitchen-backsplash.png",
+          "ref": 0.5382,
+          "asBuilt": "#8F887C"
+        },
+        "flooring": {
+          "mask": "/customizer/netr-g-3465/kitchen-flooring.png",
+          "ref": 0.6384,
+          "asBuilt": "#ABA098"
+        }
+      }
+    },
+    "living": {
+      "src": "/photos/homes/netr-g-3465/living.webp",
+      "caption": "Front entry",
+      "width": 1600,
+      "height": 1200,
+      "regions": {
+        "walls": {
+          "mask": "/customizer/netr-g-3465/living-walls.png",
+          "ref": 0.717,
+          "asBuilt": "#B8B7B3"
+        },
+        "flooring": {
+          "mask": "/customizer/netr-g-3465/living-flooring.png",
+          "ref": 0.5611,
+          "asBuilt": "#918E8E"
+        },
+        "carpet": {
+          "mask": "/customizer/netr-g-3465/living-carpet.png",
+          "ref": 0.6362,
+          "asBuilt": "#A7A19E"
+        }
+      }
+    },
+    "bedroom": {
+      "src": "/photos/homes/netr-g-3465/bedroom.webp",
+      "caption": "Bedroom",
+      "width": 1600,
+      "height": 1200,
+      "regions": {
+        "walls": {
+          "mask": "/customizer/netr-g-3465/bedroom-walls.png",
+          "ref": 0.6244,
+          "asBuilt": "#A49E98"
+        },
+        "carpet": {
+          "mask": "/customizer/netr-g-3465/bedroom-carpet.png",
+          "ref": 0.5572,
+          "asBuilt": "#918D8E"
+        }
+      }
+    }
+  },
+  "netr-g-618": {
+    "exterior": {
+      "src": "/photos/homes/netr-g-618/exterior.webp",
+      "caption": "Front, on the lot",
+      "width": 1600,
+      "height": 1200,
+      "cladding": "vinyl",
+      "regions": {
+        "shutters": {
+          "mask": "/customizer/netr-g-618/exterior-shutters.png",
+          "ref": 0.225,
+          "asBuilt": "#3B3937"
+        },
+        "siding": {
+          "mask": "/customizer/netr-g-618/exterior-siding.png",
+          "ref": 0.6579,
+          "asBuilt": "#AFA797"
+        }
+      }
+    }
+  },
+  "g-16-624": {
+    "exterior": {
+      "src": "/photos/homes/g-16-624/exterior.webp",
+      "caption": "Front elevation",
+      "width": 1600,
+      "height": 1200,
+      "cladding": "vinyl",
+      "regions": {
+        "siding": {
+          "mask": "/customizer/g-16-624/exterior-siding.png",
+          "ref": 0.5215,
+          "asBuilt": "#8C8575"
+        },
+        "accent": {
+          "mask": "/customizer/g-16-624/exterior-accent.png",
+          "ref": 0.5148,
+          "asBuilt": "#8A8373"
+        },
+        "shutters": {
+          "mask": "/customizer/g-16-624/exterior-shutters.png",
+          "ref": 0.2274,
+          "asBuilt": "#592C2D"
+        }
+      }
+    }
+  },
+  "g-618": {
+    "exterior": {
+      "src": "/photos/homes/g-618/exterior.webp",
+      "caption": "Front elevation",
+      "width": 1600,
+      "height": 1200,
+      "cladding": "vinyl",
+      "regions": {
+        "siding": {
+          "mask": "/customizer/g-618/exterior-siding.png",
+          "ref": 0.7221,
+          "asBuilt": "#B8BAB4"
+        },
+        "shutters": {
+          "mask": "/customizer/g-618/exterior-shutters.png",
+          "ref": 0.1084,
+          "asBuilt": "#191C1E"
+        }
+      }
+    }
+  },
+  "netr-g-624": {
+    "kitchen": {
+      "src": "/photos/homes/netr-g-624/exterior.webp",
+      "caption": "Kitchen",
+      "width": 1600,
+      "height": 1200,
+      "regions": {
+        "cabinets": {
+          "mask": "/customizer/netr-g-624/kitchen-cabinets.png",
+          "ref": 0.572,
+          "asBuilt": "#97918D"
+        },
+        "counters": {
+          "mask": "/customizer/netr-g-624/kitchen-counters.png",
+          "ref": 0.4516,
+          "asBuilt": "#6F7575"
+        },
+        "backsplash": {
+          "mask": "/customizer/netr-g-624/kitchen-backsplash.png",
+          "ref": 0.5287,
+          "asBuilt": "#808A87"
+        },
+        "flooring": {
+          "mask": "/customizer/netr-g-624/kitchen-flooring.png",
+          "ref": 0.3922,
+          "asBuilt": "#6C6259"
+        }
+      }
+    }
+  },
+  "essentials-a27601": {
+    "exterior": {
+      "src": "/photos/homes/essentials-a27601/exterior.webp",
+      "caption": "Front, as Atlantic draws it",
+      "width": 1600,
+      "height": 1200,
+      "cladding": "vinyl",
+      "regions": {
+        "siding": {
+          "mask": "/customizer/essentials-a27601/exterior-siding.png",
+          "ref": 0.6789,
+          "asBuilt": "#ADAEA9"
+        },
+        "shutters": {
+          "mask": "/customizer/essentials-a27601/exterior-shutters.png",
+          "ref": 0.2284,
+          "asBuilt": "#3D3A37"
+        },
+        "roof": {
+          "mask": "/customizer/essentials-a27601/exterior-roof.png",
+          "ref": 0.2,
+          "asBuilt": "#333333"
         }
       }
     }

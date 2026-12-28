@@ -231,10 +231,12 @@ def seg_mask(path, rule, h=None, s=None, L=None, guide=None):
     the granite), drop stray specks and soften the edge by a pixel so the
     new colour does not sit on the photograph like a sticker.
     """
-    import cv2
-
     if not path.exists():
         raise SystemExit(f"  ! {path.relative_to(ROOT)} is missing — run scripts/segment-customizer.py first")
+    try:
+        import cv2
+    except ImportError:
+        return seg_mask_plain(path, rule, h, s, L)
     m8 = (np.asarray(Image.open(path).convert("L")) > 127).astype(np.uint8)
     # A colour rule on a cut region drops what stands in front of it and looks
     # nothing like it — black chair spindles across a sage island.
@@ -260,6 +262,31 @@ def seg_mask(path, rule, h=None, s=None, L=None, guide=None):
         return Image.fromarray((snap_edges(guide, m8) * 255).astype("uint8"))
     out = cv2.GaussianBlur((m8 * 255).astype(np.float32), (0, 0), float(rule.get("feather", 0.8)))
     return Image.fromarray(np.clip(out, 0, 255).astype("uint8"))
+
+
+def seg_mask_plain(path, rule, h, s, L):
+    """
+    `seg_mask` without OpenCV: the model's cut, the colour rule, pinholes
+    closed, and the edge snapped with `snap_edges_plain`. `"parts"` beside
+    `"sam"` adds traced pieces the model missed; `"exclude"` takes pieces away.
+    """
+    m = np.asarray(Image.open(path).convert("L")) > 127
+    if any(k in rule for k in COLOUR_KEYS):
+        looks = colour_rule(h, s, L, rule)
+        if rule.get("colourWithin"):
+            looks |= ~polys(L.shape, rule["colourWithin"])
+        m &= looks
+    k = int(rule.get("close", 5)) | 1
+    im = Image.fromarray((m * 255).astype("uint8")).filter(ImageFilter.MaxFilter(k)).filter(ImageFilter.MinFilter(k))
+    m = np.asarray(im) > 127
+    if rule.get("parts"):
+        m |= np.asarray(region_mask_plain(L, h, s, {"parts": rule["parts"]})) > 127
+    if rule.get("cut"):
+        m &= ~polys(L.shape, rule["cut"])
+    q = snap_edges_plain(L, m)
+    if rule.get("cut"):
+        q[polys(L.shape, rule["cut"])] = 0
+    return Image.fromarray((q * 255).astype("uint8"))
 
 
 def snap_edges(gray, m8, r=3, eps=2e-3):
