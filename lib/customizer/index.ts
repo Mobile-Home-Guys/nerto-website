@@ -305,10 +305,11 @@ export function materialsFor(
   const present = new Set<Material>();
   for (const p of Object.values(photos))
     for (const m of Object.keys(p.regions) as Material[]) present.add(m);
-  /* With a manufacturer's guide, every surface it lists is asked, even one
-     no photograph is cut out for: the buyer sees the guide's own picture,
-     and the AI preview (or the sales center) shows it on the home. */
-  if (line)
+  /* A home with cut-outs asks only what its photographs show, so every tap
+     changes the picture, as Tulsa's do. A home without any (previewed with
+     AI) asks every surface its manufacturer's guide lists: the AI paints it
+     on the home. */
+  if (line && present.size === 0)
     for (const [m, f] of Object.entries(line.materials) as [Material, { photoOnly?: boolean }][])
       if (!f.photoOnly) present.add(m);
   const cladding = Object.values(photos).find((p) => p.cladding)?.cladding;
