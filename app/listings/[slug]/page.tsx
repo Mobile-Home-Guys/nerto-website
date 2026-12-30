@@ -527,7 +527,16 @@ export default async function ListingPage(props: PageProps<"/listings/[slug]">) 
                       }
                     />
                   )}
-                  {listing.builder && <SpecRow label="Built by" value={listing.builder} />}
+                  {listing.builder && (
+                    <SpecRow
+                      label="Built by"
+                      value={
+                        listing.builder === "Atlantic Homes"
+                          ? "Atlantic Homes, a Champion brand"
+                          : listing.builder
+                      }
+                    />
+                  )}
                   {listing.construction && (
                     <SpecRow
                       label="Built to"
