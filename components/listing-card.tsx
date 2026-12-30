@@ -11,6 +11,7 @@ import { getCommunity } from "@/lib/communities";
 import { photoFor } from "@/lib/photos";
 import { site } from "@/lib/site";
 import {
+  brandOf,
   sectionLabels,
   seriesLabel,
   statusLabels,
@@ -30,9 +31,10 @@ function StatusBadge({ listing }: { listing: Listing }) {
   return <Badge tone="neutral">{statusLabels[listing.status]}</Badge>;
 }
 
-/** Build, style, series and model — whichever of them this listing knows. */
+/** Brand, series and model — whichever of them this listing knows. */
 function metaLine(listing: Listing, ...extra: (string | undefined)[]): string {
   const parts = [
+    brandOf(listing)?.label,
     listing.series && seriesLabel(listing.series),
     listing.model,
     ...extra,

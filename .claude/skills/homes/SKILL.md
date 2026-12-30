@@ -75,7 +75,10 @@ rows, no zeroes, no placeholder prices.
 - `construction` — `manufactured` (HUD code) | `modular` (state code). Drives
   the **Mods** size bucket, which is checked before any width rule, and the
   **Home type** filter on /listings.
-- `builder` — "Pine Grove Homes", "Pleasant Valley Homes", "Atlantic Homes"
+- `builder` — "Pine Grove Homes", "Pleasant Valley Homes", "Atlantic Homes".
+  Drives the brand buttons on /listings, through `brands` in `lib/homes.ts`:
+  Atlantic is Champion's, so its homes show as **Champion**. A new builder
+  needs a brand there, or `npm run lint` fails.
 - `dimensions` — the manufacturer's own box size, e.g. `26'8" × 52'`. Shown in
   preference to the nominal `widthFt × lengthFt`.
 - `planImage` — the manufacturer's floor-plan DRAWING. It renders labelled as

@@ -530,6 +530,34 @@ export const priceBounds = {
 };
 
 /* ------------------------------------------------------------------ *
+ * Brands
+ * ------------------------------------------------------------------ */
+
+/**
+ * The brands a shopper picks between on `/listings`, in the order they show.
+ *
+ * `builders` is every `builder` value that belongs to the brand. Atlantic
+ * Homes is one of Champion Homes' own brands, and Champion is the name NERTO
+ * and its buyers use, so Atlantic's plans are filed under it. Pine Grove and
+ * Pleasant Valley are sister companies: to show them as one choice, move
+ * Pleasant Valley's builder into Pine Grove's list and drop its entry.
+ *
+ * A builder in the catalogue that no brand claims fails `npm run lint` (see
+ * `scripts/check-data.mjs`) — its homes would show only under "All homes".
+ */
+export const brands = [
+  { id: "champion", label: "Champion", builders: ["Atlantic Homes", "Champion Homes"] },
+  { id: "pine-grove", label: "Pine Grove", builders: ["Pine Grove Homes"] },
+  { id: "pleasant-valley", label: "Pleasant Valley", builders: ["Pleasant Valley Homes"] },
+] as const satisfies readonly { id: string; label: string; builders: readonly string[] }[];
+
+export type BrandId = (typeof brands)[number]["id"];
+
+export function brandOf(listing: Pick<Listing, "builder">) {
+  return brands.find((b) => (b.builders as readonly string[]).includes(listing.builder ?? ""));
+}
+
+/* ------------------------------------------------------------------ *
  * Size categories
  * ------------------------------------------------------------------ */
 

@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { BrandPicker } from "./brand-picker";
 import { SizeCategories } from "./size-categories";
 import { ListingCard, ListingRow } from "./listing-card";
 import { buttonStyles, cx, Icon } from "./ui";
 import { money } from "@/lib/format";
 import {
+  brandOf,
+  brands,
   constructionLabels,
   constructionOrder,
   hasPrices,
@@ -17,6 +20,7 @@ import {
   sizeCategoryOf,
   styleLabels,
   styleOrder,
+  type BrandId,
   type Listing,
   type SizeCategory,
 } from "@/lib/homes";
@@ -42,6 +46,8 @@ const CEIL = hasPrices ? Math.ceil(priceBounds.max / STEP) * STEP : 0;
 
 type Filters = {
   q: string;
+  /** Who makes it — one brand at a time. Null is "all homes". */
+  brand: BrandId | null;
   /** The primary facet: tiny / single / double / triple. Null is "any". */
   size: SizeCategory | null;
   /** How it is built — manufactured or modular. A `construction` value. */
@@ -59,6 +65,7 @@ type Filters = {
 
 const EMPTY: Filters = {
   q: "",
+  brand: null,
   size: null,
   types: [],
   series: [],
@@ -82,6 +89,7 @@ function fromParams(params: URLSearchParams): Filters {
   const sort = params.get("sort") as SortId | null;
   return {
     q: params.get("q") ?? "",
+    brand: brands.find((b) => b.id === params.get("brand"))?.id ?? null,
     size: SIZES.includes(params.get("size") as SizeCategory)
       ? (params.get("size") as SizeCategory)
       : null,
@@ -101,6 +109,7 @@ function fromParams(params: URLSearchParams): Filters {
 function toParams(f: Filters): string {
   const p = new URLSearchParams();
   if (f.q) p.set("q", f.q);
+  if (f.brand) p.set("brand", f.brand);
   if (f.size) p.set("size", f.size);
   if (f.types.length) p.set("type", f.types.join(","));
   if (f.series.length) p.set("series", f.series.join(","));
@@ -118,6 +127,7 @@ function toParams(f: Filters): string {
 function activeCount(f: Filters) {
   return (
     (f.q ? 1 : 0) +
+    (f.brand ? 1 : 0) +
     (f.size ? 1 : 0) +
     f.types.length +
     f.series.length +
@@ -144,6 +154,7 @@ type FacetId = "types" | "series" | "sections" | "styles";
  */
 function matches(l: Listing, f: Filters, except?: FacetId): boolean {
   if (f.availableOnly && l.status !== "available") return false;
+  if (f.brand && brandOf(l)?.id !== f.brand) return false;
   if (f.size && sizeCategoryOf(l) !== f.size) return false;
   if (except !== "types" && f.types.length && !(l.construction && f.types.includes(l.construction)))
     return false;
@@ -162,6 +173,8 @@ function matches(l: Listing, f: Filters, except?: FacetId): boolean {
   if (q) {
     const hay = [
       l.name,
+      l.builder,
+      brandOf(l)?.label,
       l.series,
       l.model,
       ...(l.planCodes ?? []),
@@ -287,6 +300,32 @@ export function ListingsBrowser({ listings }: { listings: Listing[] }) {
       ...f,
       [key]: f[key].includes(value) ? f[key].filter((v) => v !== value) : [...f[key], value],
     }));
+
+  const ofBrand = useMemo(
+    () =>
+      filters.brand ? listings.filter((l) => brandOf(l)?.id === filters.brand) : listings,
+    [listings, filters.brand],
+  );
+
+  /* Switching brand keeps the filters the new brand can still answer. A size
+     it does not build, or another brand's series, would only empty the page
+     — and with the size buttons redrawn for the new brand, there would be no
+     button left to switch it off with. */
+  const setBrand = (brand: BrandId | null) => {
+    const homes = brand ? listings.filter((l) => brandOf(l)?.id === brand) : listings;
+    const sizes = new Set(homes.map(sizeCategoryOf));
+    const has = <T,>(pick: (l: Listing) => T | undefined, value: T) =>
+      homes.some((l) => pick(l) === value);
+    setFilters((f) => ({
+      ...f,
+      brand,
+      size: f.size && sizes.size > 1 && sizes.has(f.size) ? f.size : null,
+      types: f.types.filter((v) => has<string>((l) => l.construction, v)),
+      series: f.series.filter((v) => has((l) => l.series, v)),
+      sections: f.sections.filter((v) => has<string>((l) => l.sections, v)),
+      styles: f.styles.filter((v) => has<string>((l) => l.style, v)),
+    }));
+  };
 
   /* The options each group offers, taken from the catalogue rather than from
      the type — see `facetsPresent`. */
@@ -606,10 +645,12 @@ export function ListingsBrowser({ listings }: { listings: Listing[] }) {
       )}
 
       <div className="min-w-0">
-        {/* The primary facet, above everything else and in the main column
-            rather than the filter rail — this is how most people shop. */}
+        {/* Brand, then size: above everything else and in the main column
+            rather than the filter rail — this is how most people shop. The
+            sizes are the chosen brand's own. */}
+        <BrandPicker from={listings} active={filters.brand} onSelect={setBrand} className="mb-6" />
         <SizeCategories
-          from={listings}
+          from={ofBrand}
           active={filters.size}
           onSelect={(size) => set("size", size)}
           className="mb-8"

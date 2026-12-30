@@ -100,6 +100,21 @@ for (const [, slug] of codeBlock.matchAll(/^\s*"?([A-Za-z0-9-]+)"?:/gm)) {
   }
 }
 
+/* `brands` — the brand filter on /listings. A builder no brand claims is a set
+   of homes a shopper can only find under "All homes". */
+const brandBlock = homes.match(/export const brands = \[([\s\S]*?)\n\] as const/)?.[1] ?? "";
+const claimed = new Set(
+  [...brandBlock.matchAll(/builders: \[([^\]]*)\]/g)].flatMap(([, list]) =>
+    [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]),
+  ),
+);
+const builders = [...`${catalogue}\n${homes}`.matchAll(/^\s{4}builder: "([^"]+)",$/gm)];
+for (const builder of new Set(builders.map((m) => m[1]))) {
+  if (!claimed.has(builder)) {
+    problems.push(`lib/homes.ts: no brand in \`brands\` claims the builder "${builder}".`);
+  }
+}
+
 /* A project pointing at a plan we no longer carry. */
 const projects = await read("lib/projects.ts");
 for (const [, slug] of projects.matchAll(/homeSlug: "([^"]+)"/g)) {
